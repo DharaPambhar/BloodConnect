@@ -771,13 +771,21 @@ ESTIMATED LIVES IMPACTED                    </span>
                         <%# Eval("DonationStatus") %>
                     </span>
                 </td>
-
                 <td>
-                    <a href='DonationDetails.aspx?DonationId=<%# Eval("DonationId") %>'
-                       class="view-link">
-                        VIEW DETAILS ⋮
-                    </a>
-                </td>
+    <span style="color:red;">
+        ID: <%# Eval("DonationId") %>
+    </span>
+
+    <br />
+
+   <asp:HyperLink
+    ID="lnkViewDetails"
+    runat="server"
+    CssClass="view-link"
+    Text="VIEW DETAILS ⋮"
+    NavigateUrl='<%# "~/DonationDetails.aspx?DonationId=" + Eval("DonationId") %>'>
+</asp:HyperLink>
+</td>
 
             </tr>
 

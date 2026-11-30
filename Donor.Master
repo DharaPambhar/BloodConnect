@@ -405,15 +405,6 @@
                 </a>
 
 
-                <!-- DONATION DETAILS -->
-
-                <a href="DonationDetails.aspx"
-                   class="<%= System.IO.Path.GetFileName(Request.Url.AbsolutePath).Equals("DonationDetails.aspx", StringComparison.OrdinalIgnoreCase) ? "active" : "" %>">
-
-                    <span class="icon">📄</span>
-                    <span>Donation Details</span>
-
-                </a>
 
 
                 <!-- NOTIFICATIONS -->
@@ -464,7 +455,6 @@
                         System.IO.Path.GetFileName(Request.Url.AbsolutePath).Equals("CampDetails.aspx", StringComparison.OrdinalIgnoreCase) ? "Camp Details" :
                         System.IO.Path.GetFileName(Request.Url.AbsolutePath).Equals("BookDonationSlot.aspx", StringComparison.OrdinalIgnoreCase) ? "Book Donation Slot" :
                         System.IO.Path.GetFileName(Request.Url.AbsolutePath).Equals("DonationHistory.aspx", StringComparison.OrdinalIgnoreCase) ? "Donation History" :
-                        System.IO.Path.GetFileName(Request.Url.AbsolutePath).Equals("DonationDetails.aspx", StringComparison.OrdinalIgnoreCase) ? "Donation Details" :
                         System.IO.Path.GetFileName(Request.Url.AbsolutePath).Equals("DonorNotifications.aspx", StringComparison.OrdinalIgnoreCase) ? "Notifications" :
                         "Donor Dashboard" %>
 

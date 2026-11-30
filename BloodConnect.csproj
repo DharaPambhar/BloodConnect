@@ -88,7 +88,6 @@
     <Content Include="CampDetails.aspx" />
     <Content Include="Complete.aspx" />
     <Content Include="Contact.aspx" />
-    <Content Include="DonationDetails.aspx" />
     <Content Include="DonationHistory.aspx" />
     <Content Include="Donation_Eligibility.aspx" />
     <Content Include="DonorDashboard.aspx" />
@@ -261,13 +260,6 @@
     </Compile>
     <Compile Include="Contact.aspx.designer.cs">
       <DependentUpon>Contact.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="DonationDetails.aspx.cs">
-      <DependentUpon>DonationDetails.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="DonationDetails.aspx.designer.cs">
-      <DependentUpon>DonationDetails.aspx</DependentUpon>
     </Compile>
     <Compile Include="DonationHistory.aspx.cs">
       <DependentUpon>DonationHistory.aspx</DependentUpon>
