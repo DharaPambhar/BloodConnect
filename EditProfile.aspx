@@ -274,37 +274,27 @@
             </div>
 
 
-            <!-- FORM -->
+          <!-- FORM -->
+<div class="form-grid">
 
-            <div class="form-grid">
+    <div class="form-group">
+    <label>Full Name</label>
 
+    <asp:TextBox ID="txtFullName"
+        runat="server"
+        CssClass="form-control">
+    </asp:TextBox>
+</div>
 
-                <div class="form-group">
+            <div class="form-group">
+    <label>Date of Birth</label>
 
-                    <label>Full Name</label>
-
-                    <asp:TextBox ID="txtFullName"
-                        runat="server"
-                        CssClass="form-control"
-                        Text="Riya Shah">
-                    </asp:TextBox>
-
-                </div>
-
-
-                <div class="form-group">
-
-                    <label>Date of Birth</label>
-
-                    <asp:TextBox ID="txtDOB"
-                        runat="server"
-                        CssClass="form-control"
-                        TextMode="Date"
-                        Text="1995-08-15">
-                    </asp:TextBox>
-
-                </div>
-
+    <asp:TextBox ID="txtDOB"
+        runat="server"
+        CssClass="form-control"
+        TextMode="Date">
+    </asp:TextBox>
+</div>
 
                 <div class="form-group">
 
@@ -324,27 +314,24 @@
 
 
                 <div class="form-group">
+    <label>Phone Number</label>
 
-                    <label>Phone Number</label>
-
-                    <asp:TextBox ID="txtPhone"
-                        runat="server"
-                        CssClass="form-control"
-                        Text="9876543210">
-                    </asp:TextBox>
-
-                </div>
+    <asp:TextBox ID="txtPhone"
+        runat="server"
+        CssClass="form-control">
+    </asp:TextBox>
+</div>
 
 
                 <div class="form-group">
 
                     <label>Email Address</label>
 
-                    <asp:TextBox ID="txtEmail"
-                        runat="server"
-                        CssClass="form-control"
-                        Text="riya@example.com">
-                    </asp:TextBox>
+                   <asp:TextBox ID="txtEmail"
+    runat="server"
+    CssClass="form-control readonly"
+    ReadOnly="true">
+</asp:TextBox>
 
                 </div>
 
@@ -353,24 +340,20 @@
 
                     <label>City</label>
 
-                    <asp:TextBox ID="txtCity"
-                        runat="server"
-                        CssClass="form-control"
-                        Text="Ahmedabad">
-                    </asp:TextBox>
-
+                   <asp:TextBox ID="txtCity"
+    runat="server"
+    CssClass="form-control">
+</asp:TextBox>
                 </div>
 
 
                 <div class="form-group">
 
                     <label>State</label>
-
-                    <asp:TextBox ID="txtState"
-                        runat="server"
-                        CssClass="form-control"
-                        Text="Gujarat">
-                    </asp:TextBox>
+<asp:TextBox ID="txtState"
+    runat="server"
+    CssClass="form-control">
+</asp:TextBox>
 
                 </div>
 
@@ -379,11 +362,10 @@
 
                     <label>Pincode</label>
 
-                    <asp:TextBox ID="txtPincode"
-                        runat="server"
-                        CssClass="form-control"
-                        Text="380015">
-                    </asp:TextBox>
+                   <asp:TextBox ID="txtPincode"
+    runat="server"
+    CssClass="form-control">
+</asp:TextBox>
 
                 </div>
 
@@ -424,21 +406,7 @@
                 </div>
 
 
-                <div class="form-group">
 
-                    <label>Donor Type</label>
-
-                    <asp:DropDownList ID="ddlDonorType"
-                        runat="server"
-                        CssClass="form-control">
-
-                        <asp:ListItem>Regular Donor</asp:ListItem>
-                        <asp:ListItem>Occasional Donor</asp:ListItem>
-                        <asp:ListItem>First Time Donor</asp:ListItem>
-
-                    </asp:DropDownList>
-
-                </div>
 
 
                 <div class="form-group full">
