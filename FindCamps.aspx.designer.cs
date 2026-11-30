@@ -87,39 +87,30 @@ namespace WebApplication1
         protected global::System.Web.UI.WebControls.Button btnApply;
 
         /// <summary>
-        /// DonorCampImage1 control.
+        /// lblFoundCount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Image DonorCampImage1;
+        protected global::System.Web.UI.WebControls.Label lblFoundCount;
 
         /// <summary>
-        /// DonorCampImage2 control.
+        /// lblCampMessage control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Image DonorCampImage2;
+        protected global::System.Web.UI.WebControls.Label lblCampMessage;
 
         /// <summary>
-        /// DonorCampImage3 control.
+        /// rptCamps control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Image DonorCampImage3;
-
-        /// <summary>
-        /// DonorCampImage4 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Image DonorCampImage4;
+        protected global::System.Web.UI.WebControls.Repeater rptCamps;
     }
 }

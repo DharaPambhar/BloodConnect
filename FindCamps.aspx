@@ -710,9 +710,12 @@
         <div class="results-title">
             <h2>Donation Camps Near You</h2>
 
-            <span class="found-count">
-                12 FOUND
-            </span>
+            <asp:Label
+    ID="lblFoundCount"
+    runat="server"
+    CssClass="found-count"
+    Text="0 FOUND">
+</asp:Label>
         </div>
 
         <div class="sort-area">
@@ -761,255 +764,127 @@
 
         </div>
 
-        <!-- ================= CAMP CARDS ================= -->
+       
+<!-- ================= CAMP CARDS ================= -->
 
-        <div class="camp-grid">
+<div class="camp-grid">
 
-            <!-- CAMP 1 -->
+    <asp:Label
+        ID="lblCampMessage"
+        runat="server"
+        Style="grid-column: 1 / -1; color: #D80032; font-size: 12px;">
+    </asp:Label>
+
+    <asp:Repeater ID="rptCamps" runat="server">
+
+        <ItemTemplate>
 
             <div class="camp-card">
 
                 <asp:Image
-                    ID="DonorCampImage1"
                     runat="server"
                     ImageUrl="~/Images/DonorCamp1.png"
-                    AlternateText="Save Life Blood Drive"
+                    AlternateText="Blood Donation Camp"
                     CssClass="camp-image" />
 
                 <div class="camp-top">
+
                     <h3 class="camp-name">
-                        Save Life Blood Drive
+                        <%#: Eval("CampName") %>
                     </h3>
 
                     <span class="open-status">
-                        🟢 OPEN
+                        <%#: Eval("CampStatus") %>
                     </span>
+
                 </div>
 
                 <div class="camp-info">
 
                     <div class="camp-row">
                         <div class="camp-row-icon">🏢</div>
+
                         <div class="camp-row-text">
                             Organizer:
-                            <strong>Rotary Club Central</strong>
+                            <strong>
+                                <%#: Eval("OrganizerName") %>
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="camp-row">
+                        <div class="camp-row-icon">🏥</div>
+
+                        <div class="camp-row-text">
+                            Hospital:
+                            <strong>
+                                <%#: Eval("HospitalName") %>
+                            </strong>
                         </div>
                     </div>
 
                     <div class="camp-row">
                         <div class="camp-row-icon">📅</div>
+
                         <div class="camp-row-text">
-                            <strong>Oct 24, 2024</strong>
+
+                            <strong>
+                                <%# Eval("CampDate", "{0:dd MMM yyyy}") %>
+                            </strong>
+
                             <br />
-                            09:00 AM - 04:00 PM
+
+                            <%# FormatCampTime(Eval("StartTime")) %>
+                            -
+                            <%# FormatCampTime(Eval("EndTime")) %>
+
                         </div>
                     </div>
 
                     <div class="camp-row">
                         <div class="camp-row-icon">📍</div>
+
                         <div class="camp-row-text">
-                            Town Hall, Ahmedabad
+
+                            <%#: Eval("Address") %>,
+                            <%#: Eval("City") %>
+
                             <br />
-                            <strong>2.4 km away</strong>
+
+                            <strong>
+                                <%#: Eval("State") %>
+                            </strong>
+
                         </div>
                     </div>
 
                     <div class="slots">
-                        <span>Available Slots</span>
-                        <strong>18 slots left</strong>
+
+                        <span>Camp Status</span>
+
+                        <strong>
+                            <%#: Eval("CampStatus") %>
+                        </strong>
+
                     </div>
 
-                    <a href="CampDetails.aspx" class="camp-button">
-                        Book Slot
+                    <a href='CampDetails.aspx?CampId=<%# Eval("CampId") %>'
+                       class="camp-button">
+
+                        View Camp Details
+
                     </a>
 
                 </div>
+
             </div>
 
-            <!-- CAMP 2 -->
+        </ItemTemplate>
 
-            <div class="camp-card">
+    </asp:Repeater>
 
-                <asp:Image
-                    ID="DonorCampImage2"
-                    runat="server"
-                    ImageUrl="~/Images/DonorCamp2.png"
-                    AlternateText="Ahmedabad Community Drive"
-                    CssClass="camp-image" />
+</div>
 
-                <div class="camp-top">
-                    <h3 class="camp-name">
-                        Ahmedabad Community Drive
-                    </h3>
-
-                    <span class="open-status">
-                        🟢 OPEN
-                    </span>
-                </div>
-
-                <div class="camp-info">
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">🏢</div>
-                        <div class="camp-row-text">
-                            Organizer:
-                            <strong>Red Cross Society</strong>
-                        </div>
-                    </div>
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">📅</div>
-                        <div class="camp-row-text">
-                            <strong>Oct 25, 2024</strong>
-                            <br />
-                            10:00 AM - 05:00 PM
-                        </div>
-                    </div>
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">📍</div>
-                        <div class="camp-row-text">
-                            Gujarat University
-                            <br />
-                            <strong>4.1 km away</strong>
-                        </div>
-                    </div>
-
-                    <div class="slots">
-                        <span>Available Slots</span>
-                        <strong>12 slots left</strong>
-                    </div>
-
-                    <a href="CampDetails.aspx" class="camp-button">
-                        Book Slot
-                    </a>
-
-                </div>
-            </div>
-
-            <!-- CAMP 3 -->
-
-            <div class="camp-card">
-
-                <asp:Image
-                    ID="DonorCampImage3"
-                    runat="server"
-                    ImageUrl="~/Images/DonorCamp3.png"
-                    AlternateText="Corporate Life Saver"
-                    CssClass="camp-image" />
-
-                <div class="camp-top">
-                    <h3 class="camp-name">
-                        Corporate Life Saver
-                    </h3>
-
-                    <span class="open-status">
-                        🟢 OPEN
-                    </span>
-                </div>
-
-                <div class="camp-info">
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">🏢</div>
-                        <div class="camp-row-text">
-                            Organizer:
-                            <strong>TechPark IT Solutions</strong>
-                        </div>
-                    </div>
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">📅</div>
-                        <div class="camp-row-text">
-                            <strong>Oct 28, 2024</strong>
-                            <br />
-                            08:00 AM - 02:00 PM
-                        </div>
-                    </div>
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">📍</div>
-                        <div class="camp-row-text">
-                            SG Highway, Ahmedabad
-                            <br />
-                            <strong>6.8 km away</strong>
-                        </div>
-                    </div>
-
-                    <div class="slots">
-                        <span>Available Slots</span>
-                        <strong>25 slots left</strong>
-                    </div>
-
-                    <a href="CampDetails.aspx" class="camp-button">
-                        Book Slot
-                    </a>
-
-                </div>
-            </div>
-
-            <!-- CAMP 4 -->
-
-            <div class="camp-card">
-
-                <asp:Image
-                    ID="DonorCampImage4"
-                    runat="server"
-                    ImageUrl="~/Images/DonorCamp4.png"
-                    AlternateText="Sunrise Donation Camp"
-                    CssClass="camp-image" />
-
-                <div class="camp-top">
-                    <h3 class="camp-name">
-                        Sunrise Donation Camp
-                    </h3>
-
-                    <span class="few-status">
-                        🟡 FEW SLOTS LEFT
-                    </span>
-                </div>
-
-                <div class="camp-info">
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">🏢</div>
-                        <div class="camp-row-text">
-                            Organizer:
-                            <strong>Lions Club</strong>
-                        </div>
-                    </div>
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">📅</div>
-                        <div class="camp-row-text">
-                            <strong>Tomorrow</strong>
-                            <br />
-                            09:00 AM - 01:00 PM
-                        </div>
-                    </div>
-
-                    <div class="camp-row">
-                        <div class="camp-row-icon">📍</div>
-                        <div class="camp-row-text">
-                            Vastrapur, Ahmedabad
-                            <br />
-                            <strong>3.2 km away</strong>
-                        </div>
-                    </div>
-
-                    <div class="slots few-slots">
-                        <span>Available Slots</span>
-                        <strong>8 slots left</strong>
-                    </div>
-
-                    <a href="CampDetails.aspx" class="camp-button">
-                        Book Slot
-                    </a>
-
-                </div>
-            </div>
-
-        </div>
     </div>
 
     <!-- ================= INFORMATION ================= -->
