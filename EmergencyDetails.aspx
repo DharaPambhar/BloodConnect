@@ -703,8 +703,9 @@
                 </h1>
 
                 <p>
-                    Immediate blood support is required for a patient at City Care Hospital.
-                </p>
+    Immediate blood support is required for a patient at
+    <asp:Label ID="lblHeroHospitalName" runat="server" />.
+</p>
 
             </div>
 
@@ -728,16 +729,15 @@
 
                 <div class="metric-content">
 
-                    <div class="blood-circle">
-                        O+
-                    </div>
+                   <div class="blood-circle">
+    <asp:Label ID="lblBloodGroupCircle" runat="server" />
+</div>
 
                     <div>
 
-                        <div class="metric-value">
-                            O+
-                        </div>
-
+                       <div class="metric-value">
+    <asp:Label ID="lblBloodGroup" runat="server" />
+</div>
                         <div class="metric-sub">
                             URGENT
                         </div>
@@ -756,9 +756,8 @@
                 </div>
 
                 <div class="metric-value">
-                    2 Units
-                </div>
-
+    <asp:Label ID="lblMetricUnits" runat="server" /> Units
+</div>
             </div>
 
 
@@ -780,14 +779,9 @@
                 <div class="metric-title">
                     Required By
                 </div>
-
-                <div class="metric-value">
-                    Today
-                </div>
-
-                <div class="metric-sub">
-                    04:00 PM
-                </div>
+<div class="metric-value">
+    <asp:Label ID="lblMetricRequiredDate" runat="server" />
+</div>
 
             </div>
 
@@ -835,54 +829,43 @@
             </div>
 
 
+           
             <div class="info-row">
-                <span class="info-label">Request ID</span>
-                <span class="info-value">BR-2026-08421</span>
-            </div>
-
-
-            <div class="info-row">
-                <span class="info-label">Blood Group</span>
-                <span class="info-value red-value">O+</span>
-            </div>
-
-
-            <div class="info-row">
-                <span class="info-label">Units</span>
-                <span class="info-value">2</span>
-            </div>
-
+    <span class="info-label">Blood Group</span>
+    <span class="info-value red-value">
+        <asp:Label ID="lblBloodGroupInfo" runat="server" />
+    </span>
+</div>
+<div class="info-row">
+    <span class="info-label">Units</span>
+    <span class="info-value">
+        <asp:Label ID="lblUnits" runat="server" />
+    </span>
+</div>
 
             <div class="info-row">
-                <span class="info-label">Type</span>
-                <span class="info-value">Emergency</span>
-            </div>
+    <span class="info-label">Type</span>
+    <span class="info-value">
+        <asp:Label ID="lblRequestType" runat="server" />
+    </span>
+</div>
+
+           <div class="info-row">
+    <span class="info-label">Priority</span>
+    <span class="info-value priority-value">
+        <asp:Label ID="lblUrgency" runat="server" />
+    </span>
+</div>
 
 
-            <div class="info-row">
-                <span class="info-label">Priority</span>
-                <span class="info-value priority-value">Critical</span>
-            </div>
-
-
-            <div class="info-row">
-                <span class="info-label">Requested On</span>
-                <span class="info-value">
-                    15 Aug 2026, 10:35 AM
-                </span>
-            </div>
-
-
-            <div class="info-row">
-                <span class="info-label">Required By</span>
-                <span class="info-value">
-                    15 Aug 2026, 04:00 PM
-                </span>
-            </div>
-
-        </div>
-
-
+           <div class="info-row">
+    <span class="info-label">Required By</span>
+    <span class="info-value">
+        <asp:Label ID="lblRequiredDate" runat="server" />
+    </span>
+</div>
+</div>
+            
         <!-- HOSPITAL INFORMATION -->
 
         <div class="info-card">
@@ -908,10 +891,9 @@
 
                 <div>
 
-                    <h3>
-                        City Care Hospital
-                    </h3>
-
+                   <h3>
+    <asp:Label ID="lblHospitalName" runat="server" />
+</h3>
                     <span>
                         Emergency Blood Request
                     </span>
@@ -921,14 +903,13 @@
             </div>
 
 
-            <div class="hospital-detail">
-                📍 120 Health Avenue, Ahmedabad
-            </div>
+           <div class="hospital-detail">
+    📍 <asp:Label ID="lblAddress" runat="server" />
+</div>
 
-
-            <div class="hospital-detail">
-                📞 +91 79 4000 1234
-            </div>
+<div class="hospital-detail">
+    📞 <asp:Label ID="lblContactNumber" runat="server" />
+</div>
 
 
             <div class="distance-box">
@@ -977,9 +958,8 @@
                 <div>
 
                     <h3>
-                        City Care Hospital
-                    </h3>
-
+    <asp:Label ID="lblLocationHospitalName" runat="server" />
+</h3>
                     <span>
                         Emergency Blood Request
                     </span>
@@ -989,14 +969,14 @@
             </div>
 
 
-            <div class="hospital-detail">
-                📍 120 Health Avenue, Ahmedabad
-            </div>
+           <div class="hospital-detail">
+    📍 <asp:Label ID="lblLocationAddress" runat="server" />
+</div>
 
 
-            <div class="hospital-detail">
-                📞 +91 79 4000 1234
-            </div>
+           <div class="hospital-detail">
+    📞 <asp:Label ID="lblLocationContactNumber" runat="server" />
+</div>
 
 
             <div class="distance-box">
@@ -1209,10 +1189,6 @@
             </h2>
 
 
-            <p>
-                Your blood group matches the requirement.
-                Please respond quickly if you are available to donate.
-            </p>
 
 
             <div class="cta-buttons">
