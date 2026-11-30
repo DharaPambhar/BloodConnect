@@ -576,22 +576,22 @@
                     Blood Group
                 </label>
 
-                <asp:DropDownList
-                    ID="ddlBloodGroup"
-                    runat="server"
-                    CssClass="filter-select">
+              <asp:DropDownList
+    ID="ddlBloodGroup"
+    runat="server"
+    CssClass="filter-select">
 
-                    <asp:ListItem Text="All Groups" Value=""></asp:ListItem>
-                    <asp:ListItem Text="A+" Value="A+"></asp:ListItem>
-                    <asp:ListItem Text="A-" Value="A-"></asp:ListItem>
-                    <asp:ListItem Text="B+" Value="B+"></asp:ListItem>
-                    <asp:ListItem Text="B-" Value="B-"></asp:ListItem>
-                    <asp:ListItem Text="AB+" Value="AB+"></asp:ListItem>
-                    <asp:ListItem Text="AB-" Value="AB-"></asp:ListItem>
-                    <asp:ListItem Text="O+" Value="O+"></asp:ListItem>
-                    <asp:ListItem Text="O-" Value="O-"></asp:ListItem>
+    <asp:ListItem Text="All Groups" Value=""></asp:ListItem>
+    <asp:ListItem Text="A+" Value="A+"></asp:ListItem>
+    <asp:ListItem Text="A-" Value="A-"></asp:ListItem>
+    <asp:ListItem Text="B+" Value="B+"></asp:ListItem>
+    <asp:ListItem Text="B-" Value="B-"></asp:ListItem>
+    <asp:ListItem Text="AB+" Value="AB+"></asp:ListItem>
+    <asp:ListItem Text="AB-" Value="AB-"></asp:ListItem>
+    <asp:ListItem Text="O+" Value="O+"></asp:ListItem>
+    <asp:ListItem Text="O-" Value="O-"></asp:ListItem>
 
-                </asp:DropDownList>
+</asp:DropDownList>
 
             </div>
 
@@ -603,17 +603,14 @@
                 </label>
 
                 <asp:DropDownList
-                    ID="ddlDistance"
-                    runat="server"
-                    CssClass="filter-select">
+    ID="ddlDistance"
+    runat="server"
+    CssClass="filter-select"
+    Enabled="false">
 
-                    <asp:ListItem Text="Within 5 km" Value="5"></asp:ListItem>
-                    <asp:ListItem Text="Within 10 km" Value="10"></asp:ListItem>
-                    <asp:ListItem Text="Within 20 km" Value="20"></asp:ListItem>
-                    <asp:ListItem Text="Any Distance" Value="0"></asp:ListItem>
+    <asp:ListItem Text="Any Distance" Value="0"></asp:ListItem>
 
-                </asp:DropDownList>
-
+</asp:DropDownList>
             </div>
 
 
@@ -624,17 +621,14 @@
                 </label>
 
                 <asp:DropDownList
-                    ID="ddlUrgency"
-                    runat="server"
-                    CssClass="filter-select">
+    ID="ddlUrgency"
+    runat="server"
+    CssClass="filter-select">
 
-                    <asp:ListItem Text="All" Value=""></asp:ListItem>
-                    <asp:ListItem Text="Critical" Value="Critical"></asp:ListItem>
-                    <asp:ListItem Text="Urgent" Value="Urgent"></asp:ListItem>
-                    <asp:ListItem Text="Normal" Value="Normal"></asp:ListItem>
+    <asp:ListItem Text="All" Value=""></asp:ListItem>
+    <asp:ListItem Text="High" Value="High"></asp:ListItem>
 
-                </asp:DropDownList>
-
+</asp:DropDownList>
             </div>
 
 
@@ -693,299 +687,104 @@
                     Emergency Blood Requests
                 </h2>
 
-                <span class="request-count">
-                    3 ACTIVE REQUESTS
+               <asp:Label
+    ID="lblRequestCount"
+    runat="server"
+    CssClass="request-count">
+</asp:Label>
+
+            </div>
+
+
+            <asp:Repeater ID="rptRequests" runat="server">
+
+    <ItemTemplate>
+
+        <div class="request-card">
+
+            <div class="request-top">
+
+                <div class="request-left">
+
+                    <div class="blood-group">
+                        <%# Eval("BloodGroup") %>
+                    </div>
+
+                    <div class="request-info">
+
+                        <h3>
+                            <%# Eval("HospitalName") %>
+                        </h3>
+
+                        <span>
+                            📍 <%# Eval("Address") %>,
+                            <%# Eval("City") %>
+                        </span>
+
+                        <span>
+                            Requested by:
+                            <%# Eval("RequesterName") %>
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <span class="urgent-tag">
+                    <%# Eval("UrgencyLevel") %>
                 </span>
 
             </div>
 
+            <div class="request-details">
 
-            <!-- REQUEST 1 -->
-
-            <div class="request-card">
-
-                <div class="request-top">
-
-                    <div class="request-left">
-
-                        <div class="blood-group">
-                            O+
-                        </div>
-
-                        <div class="request-info">
-
-                            <h3>
-                                City Care Hospital
-                            </h3>
-
-                            <span>
-                                📍 120 Health Avenue, Ahmedabad
-                            </span>
-
-                            <span>
-                                Requested 25 minutes ago
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <span class="urgent-tag">
-                        URGENT
-                    </span>
-
+                <div class="request-detail">
+                    <span>BLOOD GROUP</span>
+                    <strong><%# Eval("BloodGroup") %></strong>
                 </div>
 
-
-                <div class="request-details">
-
-                    <div class="request-detail">
-
-                        <span>
-                            BLOOD GROUP
-                        </span>
-
-                        <strong>
-                            O+
-                        </strong>
-
-                    </div>
-
-
-                    <div class="request-detail">
-
-                        <span>
-                            UNITS
-                        </span>
-
-                        <strong>
-                            2 Units
-                        </strong>
-
-                    </div>
-
-
-                    <div class="request-detail">
-
-                        <span>
-                            PATIENT STATUS
-                        </span>
-
-                        <strong>
-                            Critical
-                        </strong>
-
-                    </div>
-
+                <div class="request-detail">
+                    <span>UNITS</span>
+                    <strong><%# Eval("UnitsRequired") %> Units</strong>
                 </div>
 
-
-                <div class="request-bottom">
-
-                    <span class="distance">
-                        📍 3.2 km away
-                    </span>
-
-                    <a href="EmergencyDetails.aspx"
-                       class="view-btn">
-                        View Details
-                    </a>
-
+                <div class="request-detail">
+                    <span>REQUEST TYPE</span>
+                    <strong><%# Eval("RequestType") %></strong>
                 </div>
 
             </div>
 
+            <div class="request-bottom">
 
-            <!-- REQUEST 2 -->
+                <span class="distance">
+                    Required:
+                    <%# Eval("RequiredDate", "{0:dd MMM yyyy}") %>
+                </span>
 
-            <div class="request-card">
-
-                <div class="request-top">
-
-                    <div class="request-left">
-
-                        <div class="blood-group">
-                            B+
-                        </div>
-
-                        <div class="request-info">
-
-                            <h3>
-                                Sterling Hospital
-                            </h3>
-
-                            <span>
-                                📍 Memnagar, Ahmedabad
-                            </span>
-
-                            <span>
-                                Requested 1 hour ago
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <span class="urgent-tag">
-                        URGENT
-                    </span>
-
-                </div>
-
-
-                <div class="request-details">
-
-                    <div class="request-detail">
-
-                        <span>
-                            BLOOD GROUP
-                        </span>
-
-                        <strong>
-                            B+
-                        </strong>
-
-                    </div>
-
-
-                    <div class="request-detail">
-
-                        <span>
-                            UNITS
-                        </span>
-
-                        <strong>
-                            3 Units
-                        </strong>
-
-                    </div>
-
-
-                    <div class="request-detail">
-
-                        <span>
-                            PATIENT STATUS
-                        </span>
-
-                        <strong>
-                            Critical
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <div class="request-bottom">
-
-                    <span class="distance">
-                        📍 5.7 km away
-                    </span>
-
-                    <a href="EmergencyDetails.aspx"
-                       class="view-btn">
-                        View Details
-                    </a>
-
-                </div>
+                <asp:HyperLink
+                    ID="lnkViewDetails"
+                    runat="server"
+                    CssClass="view-btn"
+                    Text="View Details"
+                    NavigateUrl='<%# "EmergencyDetails.aspx?RequestId=" + Eval("RequestId") %>'>
+                </asp:HyperLink>
 
             </div>
 
+        </div>
 
-            <!-- REQUEST 3 -->
+    </ItemTemplate>
 
-            <div class="request-card">
+</asp:Repeater>
 
-                <div class="request-top">
-
-                    <div class="request-left">
-
-                        <div class="blood-group">
-                            A-
-                        </div>
-
-                        <div class="request-info">
-
-                            <h3>
-                                Zydus Hospital
-                            </h3>
-
-                            <span>
-                                📍 S.G. Highway, Ahmedabad
-                            </span>
-
-                            <span>
-                                Requested 2 hours ago
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <span class="urgent-tag">
-                        URGENT
-                    </span>
-
-                </div>
-
-
-                <div class="request-details">
-
-                    <div class="request-detail">
-
-                        <span>
-                            BLOOD GROUP
-                        </span>
-
-                        <strong>
-                            A-
-                        </strong>
-
-                    </div>
-
-
-                    <div class="request-detail">
-
-                        <span>
-                            UNITS
-                        </span>
-
-                        <strong>
-                            1 Unit
-                        </strong>
-
-                    </div>
-
-
-                    <div class="request-detail">
-
-                        <span>
-                            PATIENT STATUS
-                        </span>
-
-                        <strong>
-                            Serious
-                        </strong>
-
-                    </div>
-
-                </div>
-
-
-                <div class="request-bottom">
-
-                    <span class="distance">
-                        📍 8.4 km away
-                    </span>
-
-                    <a href="EmergencyDetails.aspx"
-                       class="view-btn">
-                        View Details
-                    </a>
-
-                </div>
-
-            </div>
+<asp:Label
+    ID="lblNoRequests"
+    runat="server"
+    Text="No matching blood requests found."
+    Visible="false"
+    ForeColor="#D80032">
+</asp:Label>
 
         </div>
 
