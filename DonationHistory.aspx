@@ -482,8 +482,8 @@
                 </div>
 
                 <div class="stat-value">
-                    8
-                </div>
+    <asp:Label ID="lblTotalDonations" runat="server" Text="0"></asp:Label>
+</div>
 
             </div>
 
@@ -501,10 +501,9 @@
                     </span>
 
                 </div>
-
                 <div class="stat-value">
-                    3
-                </div>
+    <asp:Label ID="lblThisYear" runat="server" Text="0"></asp:Label>
+</div>
 
             </div>
 
@@ -523,9 +522,9 @@
 
                 </div>
 
-                <div class="stat-value" style="font-size:20px;">
-                    12 June 2026
-                </div>
+               <div class="stat-value" style="font-size:20px;">
+    <asp:Label ID="lblLastDonation" runat="server" Text="N/A"></asp:Label>
+</div>
 
             </div>
 
@@ -535,8 +534,7 @@
                 <div class="stat-top">
 
                     <span class="stat-label">
-                        LIVES IMPACTED
-                    </span>
+ESTIMATED LIVES IMPACTED                    </span>
 
                     <span class="stat-icon">
                         ❤️
@@ -544,74 +542,88 @@
 
                 </div>
 
-                <div class="stat-value">
-                    24+
-                </div>
+               <div class="stat-value">
+    <asp:Label ID="lblLivesImpacted" runat="server" Text="0"></asp:Label>
+</div>
 
             </div>
 
         </div>
 
 
-        <!-- UPCOMING APPOINTMENT -->
+       <!-- UPCOMING APPOINTMENT -->
 
-        <div class="upcoming-card">
+<div class="upcoming-card">
 
-            <div class="upcoming-header">
+    <div class="upcoming-header">
 
-                <div>
+        <div>
 
-                    <div class="upcoming-title">
+            <div class="upcoming-title">
 
-                        Save Life Blood Drive
+                <asp:Label
+                    ID="lblUpcomingCamp"
+                    runat="server"
+                    Text="No Upcoming Appointment">
+                </asp:Label>
 
-                        <span class="confirmed-pill">
-                            CONFIRMED
-                        </span>
-
-                    </div>
-
-                    <div class="upcoming-info">
-
-                        <span>📅 16 August 2026</span>
-
-                        <span>🕒 10:00 AM – 10:30 AM</span>
-
-                        <span>📍 Community Hall, Ahmedabad</span>
-
-                    </div>
-
-                </div>
-
-
-                <div class="upcoming-actions">
-
-                    <asp:Button
-                        ID="btnCancelBooking"
-                        runat="server"
-                        Text="Cancel Booking"
-                        CssClass="cancel-btn"
-                        OnClick="btnCancelBooking_Click" />
-
-                    <asp:Button
-                        ID="btnUpcomingDetails"
-                        runat="server"
-                        Text="View Details"
-                        CssClass="details-btn"
-                        OnClick="btnUpcomingDetails_Click" />
-
-                </div>
+                <asp:Label
+                    ID="lblUpcomingStatus"
+                    runat="server"
+                    CssClass="confirmed-pill"
+                    Visible="false">
+                </asp:Label>
 
             </div>
 
-            <asp:Label
-                ID="lblBookingMessage"
+            <div class="upcoming-info">
+
+                <span>
+                    📅
+                    <asp:Label ID="lblUpcomingDate" runat="server"></asp:Label>
+                </span>
+
+                <span>
+                    🕒
+                    <asp:Label ID="lblUpcomingTime" runat="server"></asp:Label>
+                </span>
+
+                <span>
+                    📍
+                    <asp:Label ID="lblUpcomingLocation" runat="server"></asp:Label>
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="upcoming-actions">
+
+            <asp:Button
+                ID="btnCancelBooking"
                 runat="server"
-                style="display:block; margin-top:12px; color:#15803D; font-size:12px;">
-            </asp:Label>
+                Text="Cancel Booking"
+                CssClass="cancel-btn"
+                OnClick="btnCancelBooking_Click" />
+
+            <asp:Button
+                ID="btnUpcomingDetails"
+                runat="server"
+                Text="View Details"
+                CssClass="details-btn"
+                OnClick="btnUpcomingDetails_Click" />
 
         </div>
 
+    </div>
+
+    <asp:Label
+        ID="lblBookingMessage"
+        runat="server"
+        style="display:block; margin-top:12px; color:#15803D; font-size:12px;">
+    </asp:Label>
+
+</div>
 
         <!-- SEARCH AND FILTER -->
 
@@ -716,323 +728,64 @@
                 </thead>
 
 
-                <tbody>
-
-                    <tr>
-
-                        <td>
-                            <span class="date-text">
-                                12 Jun 2026
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="donation-name">
-                                Whole Blood
-                            </span>
-                        </td>
-
-                        <td>
-                            City Hospital Drive
-                        </td>
-
-                        <td>
-                            <span class="location-text">
-                                Ahmedabad
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="blood-pill">
-                                A+
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="completed-pill">
-                                COMPLETED
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="DonationDetails.aspx" class="view-link">
-                                VIEW DETAILS ⋮
-                            </a>
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>
-                            <span class="date-text">
-                                15 Mar 2026
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="donation-name">
-                                Plasma
-                            </span>
-                        </td>
-
-                        <td>
-                            Red Cross Center
-                        </td>
-
-                        <td>
-                            <span class="location-text">
-                                Mumbai
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="blood-pill">
-                                A+
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="completed-pill">
-                                COMPLETED
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="DonationDetails.aspx" class="view-link">
-                                VIEW DETAILS ⋮
-                            </a>
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>
-                            <span class="date-text">
-                                10 Jan 2026
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="donation-name">
-                                Whole Blood
-                            </span>
-                        </td>
-
-                        <td>
-                            Lions Club Camp
-                        </td>
-
-                        <td>
-                            <span class="location-text">
-                                Ahmedabad
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="blood-pill">
-                                A+
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="completed-pill">
-                                COMPLETED
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="DonationDetails.aspx" class="view-link">
-                                VIEW DETAILS ⋮
-                            </a>
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>
-                            <span class="date-text">
-                                05 Oct 2025
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="donation-name">
-                                Whole Blood
-                            </span>
-                        </td>
-
-                        <td>
-                            Corporate Drive
-                        </td>
-
-                        <td>
-                            <span class="location-text">
-                                Pune
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="blood-pill">
-                                A+
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="completed-pill">
-                                COMPLETED
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="DonationDetails.aspx" class="view-link">
-                                VIEW DETAILS ⋮
-                            </a>
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>
-                            <span class="date-text">
-                                20 Jul 2025
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="donation-name">
-                                Platelets
-                            </span>
-                        </td>
-
-                        <td>
-                            Apollo Hospital
-                        </td>
-
-                        <td>
-                            <span class="location-text">
-                                Mumbai
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="blood-pill">
-                                A+
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="completed-pill">
-                                COMPLETED
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="DonationDetails.aspx" class="view-link">
-                                VIEW DETAILS ⋮
-                            </a>
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>
-                            <span class="date-text">
-                                12 Apr 2025
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="donation-name">
-                                Whole Blood
-                            </span>
-                        </td>
-
-                        <td>
-                            Rotary Club Camp
-                        </td>
-
-                        <td>
-                            <span class="location-text">
-                                Ahmedabad
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="blood-pill">
-                                A+
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="completed-pill">
-                                COMPLETED
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="DonationDetails.aspx" class="view-link">
-                                VIEW DETAILS ⋮
-                            </a>
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>
-                            <span class="date-text">
-                                08 Dec 2024
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="donation-name">
-                                Whole Blood
-                            </span>
-                        </td>
-
-                        <td>
-                            Civil Hospital
-                        </td>
-
-                        <td>
-                            <span class="location-text">
-                                Surat
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="blood-pill">
-                                A+
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="completed-pill">
-                                COMPLETED
-                            </span>
-                        </td>
-
-                        <td>
-                            <a href="DonationDetails.aspx" class="view-link">
-                                VIEW DETAILS ⋮
-                            </a>
-                        </td>
-
-                    </tr>
-
-                </tbody>
+               <tbody>
+
+    <asp:Repeater ID="rptDonationHistory" runat="server">
+
+        <ItemTemplate>
+
+            <tr>
+
+                <td>
+                    <span class="date-text">
+                        <%# Eval("DonationDate", "{0:dd MMM yyyy}") %>
+                    </span>
+                </td>
+
+                <td>
+                    <span class="donation-name">
+                        Blood Donation
+                    </span>
+                    <br />
+                    <%# Eval("UnitsDonated") %> Unit(s)
+                </td>
+
+                <td>
+                    <%# Eval("HospitalName") %>
+                </td>
+
+                <td>
+                    <span class="location-text">
+                        <%# Eval("City") %>
+                    </span>
+                </td>
+
+                <td>
+                    <span class="blood-pill">
+                        <%# Eval("BloodGroup") %>
+                    </span>
+                </td>
+
+                <td>
+                    <span class="completed-pill">
+                        <%# Eval("DonationStatus") %>
+                    </span>
+                </td>
+
+                <td>
+                    <a href='DonationDetails.aspx?DonationId=<%# Eval("DonationId") %>'
+                       class="view-link">
+                        VIEW DETAILS ⋮
+                    </a>
+                </td>
+
+            </tr>
+
+        </ItemTemplate>
+
+    </asp:Repeater>
+
+</tbody>
 
             </table>
 

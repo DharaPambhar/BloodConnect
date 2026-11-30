@@ -499,39 +499,44 @@
 
             </div>
 
-            <div class="camp-open">
-                🟢 CAMP OPEN
-            </div>
+<div class="camp-open">
+    🟢
+    <asp:Label ID="lblBookingCampStatus" runat="server"></asp:Label>
+</div>
 
         </div>
 
 
         <!-- SELECTED CAMP -->
 
-        <div class="selected-camp">
 
-            <div>
+<div class="selected-camp">
 
-                <h3>Save Life Blood Drive</h3>
+    <div>
 
-                <div class="camp-details">
+        <h3>
+            <asp:Label ID="lblSelectedCampName" runat="server"></asp:Label>
+        </h3>
 
-                    📅 Aug 15 - Aug 20, 2026
-                    &nbsp;&nbsp;&nbsp;
-                    📍 Community Center, Ahmedabad, Gujarat
+        <div class="camp-details">
 
-                </div>
+            📅
+            <asp:Label ID="lblSelectedCampDate" runat="server"></asp:Label>
 
-            </div>
+            &nbsp;&nbsp;&nbsp;
 
-            <a href="FindCamps.aspx"
-               class="change-camp">
-
-                Change Camp
-
-            </a>
+            📍
+            <asp:Label ID="lblSelectedCampLocation" runat="server"></asp:Label>
 
         </div>
+
+    </div>
+
+    <a href="FindCamps.aspx" class="change-camp">
+        Change Camp
+    </a>
+
+</div>
 
 
         <!-- THREE COLUMN ROW -->
@@ -762,15 +767,21 @@
                                 LOCATION
                             </div>
 
-                            <div class="summary-value">
+                           <div class="summary-value">
 
-                                Save Life Blood Drive
-                                <br />
+    <asp:Label
+        ID="lblSummaryCampName"
+        runat="server">
+    </asp:Label>
 
-                                Community Center, Ahmedabad
+    <br />
 
-                            </div>
+    <asp:Label
+        ID="lblSummaryCampLocation"
+        runat="server">
+    </asp:Label>
 
+</div>
                         </div>
 
                     </div>
@@ -835,12 +846,13 @@
 
                     <!-- BACK BUTTON -->
 
-                    <a href="CampDetails.aspx"
-                       class="back-btn">
-
-                        Back to Camp Details
-
-                    </a>
+                  <asp:Button
+    ID="btnConfirmBooking"
+    runat="server"
+    Text="Confirm Booking"
+    CssClass="back-btn"
+    Style="background:#D80032; color:white; border:none; margin-top:12px;"
+    OnClick="btnConfirmBooking_Click" />
 
 
                     <asp:Label
@@ -863,53 +875,58 @@
         <div class="below-section">
 
 
-            <!-- DONOR INFORMATION -->
+         
+<!-- DONOR INFORMATION -->
 
-            <div class="card">
+<div class="card">
 
-                <h3>Donor Information</h3>
+    <h3>Donor Information</h3>
 
-                <div class="donor-profile">
+    <div class="donor-profile">
 
-                    <img
-                        class="donor-avatar"
-                        src="https://i.pravatar.cc/100?img=47"
-                        alt="Jane Doe" />
+        <div class="donor-avatar"
+             style="background:#FFF1F2; color:#D80032;
+                    display:flex; align-items:center;
+                    justify-content:center; font-weight:700;
+                    font-size:20px;">
 
-                    <div>
+            <asp:Label ID="lblDonorInitial" runat="server"></asp:Label>
 
-                        <div class="donor-name">
-                            Jane Doe
-                        </div>
+        </div>
 
-                        <div class="donor-email">
-                            jane.doe@example.com
-                        </div>
+        <div>
 
-                    </div>
-
-                </div>
-
-
-                <div class="profile-detail">
-
-                    Blood Group:
-
-                    <span class="blood-pill">
-                        O+
-                    </span>
-
-                    <br />
-
-                    Donor ID:
-
-                    <strong>
-                        #BC-9842A
-                    </strong>
-
-                </div>
-
+            <div class="donor-name">
+                <asp:Label ID="lblDonorName" runat="server"></asp:Label>
             </div>
+
+            <div class="donor-email">
+                <asp:Label ID="lblDonorEmail" runat="server"></asp:Label>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="profile-detail">
+
+        Blood Group:
+
+        <span class="blood-pill">
+            <asp:Label ID="lblDonorBloodGroup" runat="server"></asp:Label>
+        </span>
+
+        <br />
+
+        Donor ID:
+
+        <strong>
+            <asp:Label ID="lblDonorId" runat="server"></asp:Label>
+        </strong>
+
+    </div>
+
+</div>
 
 
             <!-- ELIGIBILITY -->

@@ -49,9 +49,9 @@ namespace BloodConnect
                    new SqlConnection(connectionString))
             {
                 string query =
-                    "SELECT Role, FirstName, LastName " +
-                    "FROM Users " +
-                    "WHERE Email = @Email AND Password = @Password";
+    "SELECT Id, Role, FirstName, LastName " +
+    "FROM Users " +
+    "WHERE Email = @Email AND Password = @Password";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
@@ -65,6 +65,8 @@ namespace BloodConnect
                         if (dr.Read())
                         {
                             string role = dr["Role"].ToString();
+
+                            Session["UserId"] = Convert.ToInt32(dr["Id"]);
 
                             Session["User"] = email;
                             Session["FirstName"] =
@@ -82,6 +84,7 @@ namespace BloodConnect
                                 Context.ApplicationInstance.CompleteRequest();
                                 return;
                             }
+
                             else if (role == "Blood Seeker")
                             {
                                 Response.Redirect(
