@@ -482,27 +482,30 @@
 
                     </a>
 
+<div class="profile">
 
-                    <div class="profile">
+    <div class="profile-avatar">
+        <%= Session["FirstName"] != null &&
+            Session["FirstName"].ToString().Length > 0
+            ? Server.HtmlEncode(Session["FirstName"].ToString().Substring(0, 1).ToUpper())
+            : "D" %>
+    </div>
 
-                        <div class="profile-avatar">
-                            R
-                        </div>
+    <div class="profile-info">
 
-                        <div class="profile-info">
+        <div class="profile-name">
+            <%= Session["FirstName"] != null
+                ? Server.HtmlEncode(Session["FirstName"].ToString())
+                : "Donor" %>
+        </div>
 
-                            <div class="profile-name">
-                                Riya
-                            </div>
+        <div class="profile-role">
+            Blood Donor
+        </div>
 
-                            <div class="profile-role">
-                                Blood Donor
-                            </div>
+    </div>
 
-                        </div>
-
-                    </div>
-
+</div>
                 </div>
 
             </header>

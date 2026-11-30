@@ -1,5 +1,4 @@
-﻿
-<%@ Page Title="Donor Dashboard" Language="C#" MasterPageFile="~/Donor.Master"
+﻿<%@ Page Title="Donor Dashboard" Language="C#" MasterPageFile="~/Donor.Master"
     AutoEventWireup="true"
     CodeBehind="DonorDashboard.aspx.cs"
     Inherits="WebApplication1.DonorDashboard" %>
@@ -482,10 +481,12 @@
 
     <div class="welcome-banner">
 
-        <h1>
-            Good Morning, <span>Riya!</span>
-        </h1>
-
+       <h1>
+    Good Morning,
+    <span>
+        <asp:Label ID="lblDonorName" runat="server"></asp:Label>!
+    </span>
+</h1>
         <p>
             Your dedication is saving lives.
             Ready to make an impact today?
@@ -501,42 +502,50 @@
 
     <!-- STATS -->
 
-    <div class="stats-grid">
+   
+<div class="stats-grid">
 
-        <div class="stat-card">
-            <div class="stat-top">
-                <div class="stat-icon pink-icon">🩸</div>
-            </div>
-            <div class="stat-title">Total Donations</div>
-            <div class="stat-value">8</div>
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon pink-icon">🩸</div>
         </div>
-
-        <div class="stat-card">
-            <div class="stat-top">
-                <div class="stat-icon blue-icon">❤️</div>
-            </div>
-            <div class="stat-title">Lives Impacted</div>
-            <div class="stat-value">24</div>
+        <div class="stat-title">Total Donations</div>
+        <div class="stat-value">
+            <asp:Label ID="lblTotalDonations" runat="server" Text="0"></asp:Label>
         </div>
-
-        <div class="stat-card">
-            <div class="stat-top">
-                <div class="stat-icon green-icon">✓</div>
-            </div>
-            <div class="stat-title">Next Eligible Date</div>
-            <div class="stat-value">90 Days</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-top">
-                <div class="stat-icon red-icon">🚨</div>
-            </div>
-            <div class="stat-title">Emergency Responses</div>
-            <div class="stat-value">3</div>
-        </div>
-
     </div>
 
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon blue-icon">❤️</div>
+        </div>
+        <div class="stat-title">Lives Impacted</div>
+        <div class="stat-value">
+            <asp:Label ID="lblLivesImpacted" runat="server" Text="0"></asp:Label>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon green-icon">✓</div>
+        </div>
+        <div class="stat-title">Next Eligible Date</div>
+        <div class="stat-value">
+            <asp:Label ID="lblNextEligibleDate" runat="server" Text="N/A"></asp:Label>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <div class="stat-icon red-icon">🚨</div>
+        </div>
+        <div class="stat-title">Emergency Responses</div>
+        <div class="stat-value">
+            <asp:Label ID="lblEmergencyResponses" runat="server" Text="0"></asp:Label>
+        </div>
+    </div>
+
+</div>
 
     <!-- MAIN DASHBOARD GRID -->
 
@@ -800,4 +809,6 @@
 
     </div>
 
-</asp:Content>
+</asp:Content>  
+    
+

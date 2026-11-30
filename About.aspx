@@ -124,7 +124,7 @@
         .values-section h2 {
             color: #1F2937;
             font-size: 34px;
-            margin-bottom: 40px;
+            margin-bottom: 100px;
         }
 
         .values-container {
@@ -145,7 +145,7 @@
 
         .value-card h3 {
             color: #D80032;
-            margin-bottom: 15px;
+            margin-bottom: 25px;
         }
 
         .value-card p {
