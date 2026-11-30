@@ -652,122 +652,116 @@ function toggleFAQ(id) {
 
         <!-- CURRENT ELIGIBILITY + IMPACT -->
 
-        <div class="top-grid">
+     <!-- CURRENT ELIGIBILITY + IMPACT -->
 
-            <!-- CURRENT ELIGIBILITY -->
+<div class="top-grid">
 
-            <div class="current-card">
+    <!-- CURRENT ELIGIBILITY -->
 
-                <div class="current-top">
+    <div class="current-card">
 
-                    <div class="eligibility-icon">
-                        ✓
-                    </div>
+        <div class="current-top">
 
-                    <div>
-                        <h2>Eligible to Donate</h2>
+            <div class="eligibility-icon">
+                ♥
+            </div>
 
-                        <span class="eligible-tag">
-                            ELIGIBLE
-                        </span>
-                    </div>
+            <div>
+                <h2>
+                    Current Eligibility
+                </h2>
 
-                </div>
+                <span class="eligible-tag">
+                    <asp:Label ID="lblEligibilityStatus" runat="server"
+                        Text="Checking..." />
+                </span>
+            </div>
 
+        </div>
 
-                <div class="date-grid">
+        <div class="date-grid">
 
-                    <div class="date-box">
+            <!-- LAST DONATION -->
+            <div class="date-box">
 
-                        <span class="date-label">
-                            LAST DONATION
-                        </span>
+                <span class="date-label">
+                    LAST DONATION
+                </span>
 
-                        <span class="date-value">
-                            12 May 2026
-                        </span>
-
-                    </div>
-
-
-                    <div class="date-box">
-
-                        <span class="date-label">
-                            NEXT ELIGIBLE DATE
-                        </span>
-
-                        <span class="date-value">
-                            10 August 2026
-                        </span>
-
-                    </div>
-
-
-                    <div class="date-box">
-
-                        <span class="date-label">
-                            DAYS UNTIL ELIGIBLE
-                        </span>
-
-                        <span class="date-value now-value">
-                            Eligible Now
-                        </span>
-
-                    </div>
-
-                </div>
+                <asp:Label ID="lblLastDonation" runat="server"
+                    CssClass="date-value" Text="--" />
 
             </div>
 
+            <!-- NEXT ELIGIBLE DATE -->
+            <div class="date-box">
 
-            <!-- IMPACT SUMMARY -->
+                <span class="date-label">
+                    NEXT ELIGIBLE DATE
+                </span>
 
-            <div class="impact-card">
+                <asp:Label ID="lblNextEligible" runat="server"
+                    CssClass="date-value" Text="--" />
 
-                <h2>Impact Summary</h2>
+            </div>
 
-                <div class="impact-item">
-                    <span class="impact-label">
-                        TOTAL DONATIONS
-                    </span>
+            <!-- DAYS UNTIL ELIGIBLE -->
+            <div class="date-box">
 
-                    <span class="impact-value">
-                        8
-                    </span>
-                </div>
+                <span class="date-label">
+                    DAYS UNTIL ELIGIBLE
+                </span>
 
-
-                <div class="impact-item">
-                    <span class="impact-label">
-                        LIVES IMPACTED
-                    </span>
-
-                    <span class="impact-value">
-                        24
-                    </span>
-                </div>
-
-
-                <div class="impact-item">
-                    <span class="impact-label">
-                        EMERGENCY RESPONSES
-                    </span>
-
-                    <span class="impact-value">
-                        3
-                    </span>
-                </div>
-
-
-                <a href="Donation_History.aspx" class="history-link">
-                    View Donation History →
-                </a>
+                <asp:Label ID="lblDaysUntilEligible" runat="server"
+                    CssClass="date-value now-value" Text="--" />
 
             </div>
 
         </div>
 
+    </div>
 
+
+    <!-- IMPACT SUMMARY -->
+
+    <div class="impact-card">
+
+        <h2>Impact Summary</h2>
+
+        <div class="impact-item">
+            <span class="impact-label">
+                TOTAL DONATIONS
+            </span>
+
+            <asp:Label ID="lblTotalDonations" runat="server"
+                CssClass="impact-value" Text="0" />
+        </div>
+
+        <div class="impact-item">
+            <span class="impact-label">
+                LIVES IMPACTED
+            </span>
+
+            <asp:Label ID="lblLivesImpacted" runat="server"
+                CssClass="impact-value" Text="0" />
+        </div>
+
+        <div class="impact-item">
+            <span class="impact-label">
+                EMERGENCY RESPONSES
+            </span>
+
+            <asp:Label ID="lblEmergencyResponses" runat="server"
+                CssClass="impact-value" Text="0" />
+        </div>
+
+        <a href="Donation_History.aspx" class="history-link">
+            View Donation History →
+        </a>
+
+    </div>
+
+</div>
         <!-- JOURNEY + CHECKLIST -->
 
         <div class="middle-grid">
@@ -792,10 +786,8 @@ function toggleFAQ(id) {
                                 LAST DONATION COMPLETED
                             </strong>
 
-                            <span>
-                                Your last blood donation was completed successfully.
-                            </span>
-
+                           <asp:Label ID="lblJourneyDonation" runat="server"
+    Text="Waiting for donation record." />
                         </div>
 
                     </div>
@@ -813,10 +805,8 @@ function toggleFAQ(id) {
                                 RECOVERY COMPLETED
                             </strong>
 
-                            <span>
-                                Required recovery interval has been recorded.
-                            </span>
-
+                          <asp:Label ID="lblJourneyRecovery" runat="server"
+    Text="Recovery status will be calculated." />
                         </div>
 
                     </div>
@@ -833,11 +823,8 @@ function toggleFAQ(id) {
                             <strong>
                                 ELIGIBLE NOW
                             </strong>
-
-                            <span>
-                                You can check available donation opportunities.
-                            </span>
-
+<asp:Label ID="lblJourneyEligibility" runat="server"
+    Text="Eligibility status will be checked." />
                         </div>
 
                     </div>
@@ -847,57 +834,58 @@ function toggleFAQ(id) {
             </div>
 
 
-            <!-- READINESS CHECKLIST -->
+            
+<!-- READINESS CHECKLIST -->
 
-            <div class="white-card">
+<div class="white-card">
 
-                <h2>Quick Readiness Checklist</h2>
+    <h2>Quick Readiness Checklist</h2>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    Feeling healthy and well today
-                </div>
+    <div class="check-item">
+        <span class="check-icon">i</span>
+        Feeling healthy and well today
+    </div>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    At least 17 years old
-                </div>
+    <div class="check-item">
+    <span class="check-icon">i</span>
+    <asp:Label ID="lblAgeStatus" runat="server"
+        Text="Checking age requirement..." />
+</div>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    Weigh at least 50 kg (110 lbs)
-                </div>
+    <div class="check-item">
+        <span class="check-icon">i</span>
+        Meet the minimum weight requirement
+    </div>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    Slept well last night
-                </div>
+    <div class="check-item">
+        <span class="check-icon">i</span>
+        Get adequate sleep before donation
+    </div>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    Eaten a healthy meal recently
-                </div>
+    <div class="check-item">
+        <span class="check-icon">i</span>
+        Eat a healthy meal before donation
+    </div>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    Drank plenty of water
-                </div>
+    <div class="check-item">
+        <span class="check-icon">i</span>
+        Stay well hydrated
+    </div>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    Not taking restricted medication
-                </div>
+    <div class="check-item">
+        <span class="check-icon">i</span>
+        Inform staff about medications and health conditions
+    </div>
 
-                <div class="check-item">
-                    <span class="check-icon">✓</span>
-                    Past required wait interval
-                </div>
+    <div class="check-item">
+        <span class="check-icon">✓</span>
+        <asp:Label ID="lblWaitIntervalStatus" runat="server"
+            Text="Checking donation interval..." />
+    </div>
 
-            </div>
+</div>
 
         </div>
-
-
         <!-- CALL TO ACTION -->
 
         <div class="cta-card">
@@ -911,9 +899,9 @@ function toggleFAQ(id) {
             </h2>
 
             <p>
-                You are currently eligible to donate. Your contribution could
-                help save lives. Find a camp or respond to an emergency near you.
-            </p>
+    <asp:Label ID="lblCtaMessage" runat="server"
+        Text="Checking your donation eligibility..." />
+</p>
 
             <div class="cta-buttons">
 
