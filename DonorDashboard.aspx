@@ -559,72 +559,119 @@
 
             <!-- ELIGIBILITY -->
 
-            <div class="card eligibility-card">
+<div class="card eligibility-card">
 
-                <div class="card-title">
-                    Donation Eligibility
-                </div>
+    <div class="card-title">
+        Donation Eligibility
+    </div>
 
-                <div class="eligibility-status">
+    <div class="eligibility-status">
 
-                    <div class="check-circle">✓</div>
+        <div class="check-circle">✓</div>
 
-                    Eligible to Donate
+        <asp:Label ID="lblEligibilityStatus"
+            runat="server"
+            Text="Not Available">
+        </asp:Label>
 
-                </div>
+    </div>
 
-                <div class="eligibility-info">
+    <div class="eligibility-info">
 
-                    Last Donation:
-                    <b>Oct 12, 2023</b>
+        Last Donation:
+        <b>
+            <asp:Label ID="lblLastDonationDate"
+                runat="server"
+                Text="N/A">
+            </asp:Label>
+        </b>
 
-                    <br />
+        <br />
 
-                    Next Eligible:
-                    <b>Jan 12, 2024</b>
+        Next Eligible:
+        <b>
+            <asp:Label ID="lblEligibilityNextDate"
+                runat="server"
+                Text="N/A">
+            </asp:Label>
+        </b>
 
-                </div>
+    </div>
 
-                <a href="DonationEligibility.aspx" class="red-button">
-                    Check Eligibility
-                </a>
+    <a href="DonationEligibility.aspx" class="red-button">
+        Check Eligibility
+    </a>
 
-            </div>
+</div>
+
 
 
             <!-- EMERGENCY REQUESTS -->
 
-            <div class="card">
+           
+<!-- EMERGENCY REQUESTS -->
 
-                <div class="card-title">
-                    Nearby Emergency Requests
-                </div>
+<div class="card">
 
-                <div class="request-item">
+    <div class="card-title">
+        Nearby Emergency Requests
+    </div>
 
-                    <div class="request-top">
+    <asp:Repeater ID="rptEmergencyRequests" runat="server">
 
-                        <div class="hospital-name">
-                            City Care Hospital
-                        </div>
+        <ItemTemplate>
 
-                        <div class="blood-group">
-                            O+
-                        </div>
+            <div class="request-item">
 
+                <div class="request-top">
+
+                    <div class="hospital-name">
+                        <%# Eval("HospitalName") %>
                     </div>
 
-                    <div class="request-info">
-                        Ahmedabad &nbsp; • &nbsp; 3.2 km away
+                    <div class="blood-group">
+                        <%# Eval("BloodGroup") %>
                     </div>
 
-                    <a href="EmergencyDetails.aspx" class="outline-button">
-                        Respond Now
-                    </a>
+                </div>
+
+                <div class="request-info">
+
+                    <%# Eval("City") %>
+                    &nbsp; • &nbsp;
+                    <%# Eval("UnitsRequired") %> Units Required
+
+                    <br />
+
+                    Required Date:
+                    <%# Convert.ToDateTime(Eval("RequiredDate")).ToString("dd MMM yyyy") %>
+
+                    <br />
+
+                    Urgency:
+                    <%# Eval("UrgencyLevel") %>
 
                 </div>
+
+                <a href="EmergencyDetails.aspx"
+                   class="outline-button">
+                    Respond Now
+                </a>
 
             </div>
+
+        </ItemTemplate>
+
+    </asp:Repeater>
+
+    <asp:Label ID="lblNoRequests"
+        runat="server"
+        Text="No open emergency requests found in your city."
+        Visible="false"
+        ForeColor="Gray">
+    </asp:Label>
+
+</div>
 
 
             <!-- UPCOMING CAMPS -->
@@ -732,82 +779,76 @@
 
             <!-- YOUR IMPACT -->
 
-            <div class="card">
+           
+<!-- YOUR IMPACT -->
 
-                <div class="card-title">
-                    Your Impact
-                </div>
+<div class="card">
 
-                <div class="impact-number">
-                    1.2
-                </div>
-
-                <div class="impact-label">
-                    Gallons Donated
-                </div>
-
-                <div class="progress">
-                    <div class="progress-bar"></div>
-                </div>
-
-                <div class="impact-badge">
-                    You are in the Top 15% of donors
-                    in your region this year.
-                </div>
-
-            </div>
-
-
-            <!-- RECENT ACTIVITY -->
-
-            <div class="card">
-
-                <div class="card-title">
-                    Recent Activity
-                </div>
-
-                <div class="activity">
-
-                    <div class="activity-title">
-                        Donated Whole Blood
-                    </div>
-
-                    <div class="activity-info">
-                        Oct 12, 2023 • City Care Hospital
-                    </div>
-
-                </div>
-
-                <div class="activity">
-
-                    <div class="activity-title">
-                        Responded to Emergency
-                    </div>
-
-                    <div class="activity-info">
-                        Aug 05, 2023 • A+ needed urgently
-                    </div>
-
-                </div>
-
-                <div class="activity">
-
-                    <div class="activity-title">
-                        Profile Updated
-                    </div>
-
-                    <div class="activity-info">
-                        Jan 15, 2023
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
+    <div class="card-title">
+        Your Impact
     </div>
+
+    <div class="impact-number">
+        <asp:Label ID="lblImpactUnits"
+            runat="server"
+            Text="0">
+        </asp:Label>
+    </div>
+
+    <div class="impact-label">
+        Units Donated
+    </div>
+
+    <div class="impact-badge">
+        Completed Donations:
+        <asp:Label ID="lblImpactDonationCount"
+            runat="server"
+            Text="0">
+        </asp:Label>
+
+        <br />
+
+        Every donation makes a difference!
+    </div>
+
+</div>
+
+
+
+           
+<!-- RECENT ACTIVITY -->
+<div class="card">
+
+    <div class="card-title">
+        Recent Activity
+    </div>
+
+    <asp:Repeater ID="rptRecentActivity" runat="server">
+        <ItemTemplate>
+
+            <div class="activity">
+
+                <div class="activity-title">
+                    <%# Eval("ActivityTitle") %>
+                </div>
+
+                <div class="activity-info">
+                    <%# Eval("ActivityInfo") %>
+                </div>
+
+            </div>
+
+        </ItemTemplate>
+    </asp:Repeater>
+
+    <asp:Label ID="lblNoActivity" runat="server"
+        Text="No recent activity found."
+        Visible="false"
+        ForeColor="Gray">
+    </asp:Label>
+
+</div>
+
 
 </asp:Content>  
     
