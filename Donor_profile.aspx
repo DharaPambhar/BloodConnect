@@ -405,17 +405,23 @@
             </div>
 
 
-            <div>
+           <div>
+    <h2>
+        <asp:Label ID="lblProfileName" runat="server"></asp:Label>
+    </h2>
 
-                <h2>Riya Shah</h2>
+    <p>Blood Donor</p>
 
-                <p>Blood Donor</p>
+    <p>
+        Member since
+        <asp:Label ID="lblMemberSince" runat="server"></asp:Label>
+    </p>
 
-                <p>Member since January 2025</p>
-
-                <p>Ahmedabad, Gujarat</p>
-
-            </div>
+    <p>
+        <asp:Label ID="lblProfileCity" runat="server"></asp:Label>,
+        <asp:Label ID="lblProfileState" runat="server"></asp:Label>
+    </p>
+</div>
 
 
             <!-- BLOOD + ELIGIBILITY -->
@@ -427,10 +433,9 @@
                     <span class="status-box-title">
                         BLOOD GROUP
                     </span>
-
-                    <span class="blood-group">
-                        O+
-                    </span>
+<span class="blood-group">
+    <asp:Label ID="lblHeaderBloodGroup" runat="server"></asp:Label>
+</span>
 
                 </div>
 
@@ -440,9 +445,9 @@
                         ELIGIBILITY
                     </span>
 
-                    <span class="eligible">
-                        ✓ Eligible to Donate
-                    </span>
+                   <span class="eligible">
+    <asp:Label ID="lblHeaderEligibility" runat="server"></asp:Label>
+</span>
 
                 </div>
 
@@ -463,91 +468,116 @@
                 <h2>Personal Information</h2>
 
                 <div class="info-row">
-                    <span class="info-label">Full Name</span>
-                    <span class="info-value">Jane Doe</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Date of Birth</span>
-                    <span class="info-value">15 Aug 1995</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Gender</span>
-                    <span class="info-value">Female</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Phone</span>
-                    <span class="info-value">+91 98765 43210</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Email</span>
-                    <span class="info-value">jane.doe@example.com</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">City</span>
-                    <span class="info-value">Ahmedabad</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">State</span>
-                    <span class="info-value">Gujarat</span>
-                </div>
-
-                <div class="info-row">
-                    <span class="info-label">Pincode</span>
-                    <span class="info-value">380015</span>
-                </div>
-
-            </div>
+    <span class="info-label">Full Name</span>
+    <span class="info-value">
+        <asp:Label ID="lblPersonalName" runat="server"></asp:Label>
+    </span>
+</div>
 
 
+<div class="info-row">
+    <span class="info-label">Date of Birth</span>
+    <span class="info-value">
+        <asp:Label ID="lblDOB" runat="server"></asp:Label>
+    </span>
+</div>
+
+<div class="info-row">
+    <span class="info-label">Gender</span>
+    <span class="info-value">
+        <asp:Label ID="lblGender" runat="server"></asp:Label>
+    </span>
+</div>
+
+<div class="info-row">
+    <span class="info-label">Phone</span>
+    <span class="info-value">
+        <asp:Label ID="lblPhone" runat="server"></asp:Label>
+    </span>
+</div>
+
+<div class="info-row">
+    <span class="info-label">Email</span>
+    <span class="info-value">
+        <asp:Label ID="lblEmail" runat="server"></asp:Label>
+    </span>
+</div>
+
+<div class="info-row">
+    <span class="info-label">City</span>
+    <span class="info-value">
+        <asp:Label ID="lblCity" runat="server"></asp:Label>
+    </span>
+</div>
+
+<div class="info-row">
+    <span class="info-label">State</span>
+    <span class="info-value">
+        <asp:Label ID="lblState" runat="server"></asp:Label>
+    </span>
+</div>
+
+<div class="info-row">
+    <span class="info-label">Pincode</span>
+    <span class="info-value">
+        <asp:Label ID="lblPincode" runat="server"></asp:Label>
+    </span>
+</div>
+</div>
             <!-- DONOR PROFILE DETAILS -->
 
             <div class="profile-card">
 
                 <h2>Donor Profile Details</h2>
 
-                <div class="info-row">
-                    <span class="info-label">Blood Group</span>
-                    <span class="red-value">O+</span>
-                </div>
+               <div class="info-row">
+    <span class="info-label">Blood Group</span>
+    <span class="red-value">
+        <asp:Label ID="lblBloodGroup" runat="server"></asp:Label>
+    </span>
+</div>
 
-                <div class="info-row">
-                    <span class="info-label">Last Donation Date</span>
-                    <span class="info-value">12 May 2026</span>
-                </div>
+<div class="info-row">
+    <span class="info-label">Last Donation Date</span>
+    <span class="info-value">
+        <asp:Label ID="lblLastDonation" runat="server"></asp:Label>
+    </span>
+</div>
 
-                <div class="info-row">
-                    <span class="info-label">Next Eligible Date</span>
-                    <span class="green-value">10 Aug 2026</span>
-                </div>
+<div class="info-row">
+    <span class="info-label">Next Eligible Date</span>
+    <span class="green-value">
+        <asp:Label ID="lblNextEligible" runat="server"></asp:Label>
+    </span>
+</div>
 
-                <div class="info-row">
-                    <span class="info-label">Donation Frequency</span>
-                    <span class="blue-tag">Regular Donor</span>
-                </div>
+<div class="info-row">
+    <span class="info-label">Donation Frequency</span>
+    <asp:Label ID="lblFrequency" runat="server"
+        CssClass="blue-tag"></asp:Label>
+</div>
 
-                <div class="info-row">
-                    <span class="info-label">Total Donations</span>
-                    <span class="info-value">8</span>
-                </div>
+<div class="info-row">
+    <span class="info-label">Total Donations</span>
+    <span class="info-value">
+        <asp:Label ID="lblTotalDonations" runat="server"></asp:Label>
+    </span>
+</div>
 
-                <div class="info-row">
-                    <span class="info-label">Lives Impacted (Est.)</span>
-                    <span class="info-value">24</span>
-                </div>
+<div class="info-row">
+    <span class="info-label">Lives Impacted (Est.)</span>
+    <span class="info-value">
+        <asp:Label ID="lblLivesImpacted" runat="server"></asp:Label>
+    </span>
+</div>
 
-                <div class="info-row">
-                    <span class="info-label">Emergency Responses</span>
-                    <span class="info-value">3</span>
-                </div>
-
-            </div>
-
+<div class="info-row">
+    <span class="info-label">Emergency Responses</span>
+    <span class="info-value">
+        <asp:Label ID="lblEmergencyResponses" runat="server"></asp:Label>
+    </span>
+</div>
+ </div>
 
             <!-- ACCOUNT STATUS -->
 
@@ -617,18 +647,17 @@
 
                 <h2>Donation Eligibility</h2>
 
-                <div class="eligibility-box">
+               <div class="eligibility-box">
 
-                    <div class="eligibility-title">
-                        ✓ Eligible to Donate
-                    </div>
+    <div class="eligibility-title">
+        <asp:Label ID="lblEligibilityTitle" runat="server"></asp:Label>
+    </div>
 
-                    <p class="eligibility-text">
-                        You are currently eligible to donate blood.
-                        Your next donation can help save more lives.
-                    </p>
+    <p class="eligibility-text">
+        <asp:Label ID="lblEligibilityMessage" runat="server"></asp:Label>
+    </p>
 
-                </div>
+</div>
 
             </div>
 
