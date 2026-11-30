@@ -540,20 +540,25 @@
 
                     <div class="image-badges">
                         <span class="red-badge">BLOOD DONATION CAMP</span>
-                        <span class="green-badge">OPEN</span>
-                    </div>
+<asp:Label
+    ID="lblCampStatus"
+    runat="server"
+    CssClass="green-badge">
+</asp:Label>                    </div>
 
                 </div>
 
 
                 <div class="hero-info">
 
-                    <h1>Save Life Blood Drive</h1>
-
+<h1>
+    <asp:Label ID="lblCampName" runat="server"></asp:Label>
+</h1>
                     <div class="organizer">
                         Organized by
-                        <strong>BloodConnect Foundation</strong>
-                        <span class="verified">✓ Verified</span>
+<strong>
+    <asp:Label ID="lblOrganizer" runat="server"></asp:Label>
+</strong>                        <span class="verified">✓ Verified</span>
                     </div>
 
                     <div class="summary-grid">
@@ -562,9 +567,9 @@
                             <div class="summary-title">SCHEDULE</div>
 
                             <div class="summary-value">
-                                📅 16 Aug 2026<br />
-                                🕒 9:00 AM - 4:00 PM
-                            </div>
+    📅 <asp:Label ID="lblCampDate" runat="server"></asp:Label><br />
+    🕒 <asp:Label ID="lblCampTime" runat="server"></asp:Label>
+</div>
                         </div>
 
                         <div class="summary-card">
@@ -618,30 +623,25 @@
 
                 <h3>About This Camp</h3>
 
-                <p class="description">
-                    Join us for our monthly community blood drive. Your single donation
-                    can save up to three lives. We are focusing on replenishing local
-                    hospital supplies ahead of the upcoming holiday season. The event
-                    features comfortable resting areas, complimentary refreshments,
-                    and a team of certified phlebotomists ensuring a safe and smooth experience.
-                </p>
+               <p class="description">
+    <asp:Label ID="lblDescription" runat="server"></asp:Label>
+</p>
 
 
                 <div class="organizer-box">
 
-                    <strong>Organized By</strong><br />
+    <strong>Organized By</strong><br />
 
-                    <span class="verified">
-                        BloodConnect Foundation ✓
-                    </span>
+    <span class="verified">
+        <asp:Label ID="lblOrganizerBox" runat="server"></asp:Label>
+    </span>
 
-                    <div class="organizer-contact">
-                        📞 +91 98765 43210<br />
-                        ✉️ contact@bloodconnect.org
-                    </div>
+    <div class="organizer-contact">
+        🏥 <asp:Label ID="lblHospitalName" runat="server"></asp:Label><br />
+        📞 <asp:Label ID="lblContactNumber" runat="server"></asp:Label>
+    </div>
 
-                </div>
-
+</div>
             </div>
 
 
@@ -727,27 +727,29 @@
 
                 <div class="location-details">
 
-                    <strong>📍 Community Hall</strong><br />
-                    Near Central Park,<br />
-                    Ahmedabad, Gujarat 380001
+                   <strong>📍 Camp Address</strong><br />
+<asp:Label ID="lblCampLocation" runat="server"></asp:Label>
 
                     <br /><br />
 
                     🚗 Approx. 8 min drive
 
                     <div class="location-buttons">
+                        <asp:HyperLink
+    ID="lnkDirections"
+    runat="server"
+    CssClass="direction-btn"
+    Target="_blank">
+    Get Directions
+</asp:HyperLink>
 
-                        <a href="https://www.openstreetmap.org/directions?from=&to=23.0225%2C72.5714"
-                           target="_blank"
-                           class="direction-btn">
-                            Get Directions
-                        </a>
-
-                        <a href="https://www.openstreetmap.org/?mlat=23.0225&mlon=72.5714#map=16/23.0225/72.5714"
-                           target="_blank"
-                           class="maps-btn">
-                            Open in Maps
-                        </a>
+<asp:HyperLink
+    ID="lnkOpenMap"
+    runat="server"
+    CssClass="maps-btn"
+    Target="_blank">
+    Open in Maps
+</asp:HyperLink>
 
                     </div>
 
@@ -756,10 +758,11 @@
 
                 <div class="map-box">
 
-                    <iframe
-                        src="https://www.openstreetmap.org/export/embed.html?bbox=72.52%2C23.00%2C72.65%2C23.10&amp;layer=mapnik&amp;marker=23.0225%2C72.5714"
-                        loading="lazy">
-                    </iframe>
+                   <iframe
+    id="campMap"
+    runat="server"
+    loading="lazy">
+</iframe>
 
                 </div>
 
