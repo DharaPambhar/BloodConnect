@@ -536,43 +536,17 @@
                     </div>
 
 
-                    <div class="status-item active">
+                   <div class="status-item active">
+    <span>All</span>
+</div>
 
-                        <span>
-                            All
-                        </span>
+<div class="status-item">
+    <span>Unread</span>
+</div>
 
-                        <span class="status-number">
-                            12
-                        </span>
-
-                    </div>
-
-
-                    <div class="status-item">
-
-                        <span>
-                            Unread
-                        </span>
-
-                        <span class="status-number">
-                            3
-                        </span>
-
-                    </div>
-
-
-                    <div class="status-item">
-
-                        <span>
-                            Important
-                        </span>
-
-                        <span class="status-number">
-                            2
-                        </span>
-
-                    </div>
+<div class="status-item">
+    <span>Important</span>
+</div>
 
                 </div>
 
@@ -587,68 +561,24 @@
 
 
                     <div class="category-item active">
+    <span>All Types</span>
+</div>
 
-                        <span>
-                            All Types
-                        </span>
+<div class="category-item">
+    <span>Emergency</span>
+</div>
 
-                        <span class="category-count">
-                            12
-                        </span>
+<div class="category-item">
+    <span>Donations</span>
+</div>
 
-                    </div>
+<div class="category-item">
+    <span>Camps</span>
+</div>
 
-
-                    <div class="category-item">
-
-                        <span>
-                            Emergency
-                        </span>
-
-                        <span class="category-count">
-                            2
-                        </span>
-
-                    </div>
-
-
-                    <div class="category-item">
-
-                        <span>
-                            Donations
-                        </span>
-
-                        <span class="category-count">
-                            5
-                        </span>
-
-                    </div>
-
-
-                    <div class="category-item">
-
-                        <span>
-                            Camps
-                        </span>
-
-                        <span class="category-count">
-                            3
-                        </span>
-
-                    </div>
-
-
-                    <div class="category-item">
-
-                        <span>
-                            Account
-                        </span>
-
-                        <span class="category-count">
-                            2
-                        </span>
-
-                    </div>
+<div class="category-item">
+    <span>Account</span>
+</div>
 
                 </div>
 
@@ -710,224 +640,71 @@
 
                 <div class="notification-list-card">
 
+    <div class="notification-list-header">
 
-                    <div class="notification-list-header">
+        <div class="list-title">
+            Notifications
+        </div>
 
-                        <div class="list-title">
-                            Notifications
-                        </div>
+        <div class="list-count">
+            <asp:Label ID="lblTotalCount" runat="server"
+                Text="0 total notifications">
+            </asp:Label>
+        </div>
 
-                        <div class="list-count">
-                            12 total notifications
-                        </div>
+    </div>
 
-                    </div>
+    <asp:Repeater ID="rptNotifications" runat="server">
 
+        <ItemTemplate>
 
-                    <!-- ================= TODAY ================= -->
+            <div class="date-section-title">
+                <%# Eval("DateHeading") %>
+            </div>
 
-                    <div class="date-section-title">
-                        Today · 3 Unread
-                    </div>
+            <div class='notification-item <%# GetReadClass(Eval("IsRead")) %>'>
 
+                <div class='notification-icon <%# GetIconClass(Eval("NotificationType")) %>'>
+                    <%# GetNotificationIcon(Eval("NotificationType")) %>
+                </div>
 
-                    <!-- NOTIFICATION 1 -->
+                <div class="notification-details">
 
-                    <div class="notification-item unread">
+                    <div class="notification-top">
 
+                        <span class="notification-title">
+                            <%# Eval("Title") %>
+                        </span>
 
-                        <div class="notification-icon emergency-icon">
-                            🛑
-                        </div>
-
-
-                        <div class="notification-details">
-
-                            <div class="notification-top">
-
-                                <span class="notification-title">
-                                    Emergency blood request near you
-                                </span>
-
-                                <span class="badge urgent-badge">
-                                    URGENT
-                                </span>
-
-                            </div>
-
-
-                            <div class="notification-description">
-                                A patient at City General Hospital urgently requires
-                                O- blood. You are eligible to donate. Please respond
-                                if available.
-                            </div>
-
-
-                            <div class="notification-time">
-                                25m ago
-                            </div>
-
-
-                            <a href="EmergencyDetails.aspx"
-                               class="notification-action">
-                                View Request →
-                            </a>
-
-                        </div>
-
-
-                        <div class="unread-marker"></div>
+                        <%# GetNotificationBadge(Eval("NotificationType")) %>
 
                     </div>
 
-
-                    <!-- NOTIFICATION 2 -->
-
-                    <div class="notification-item unread">
-
-
-                        <div class="notification-icon confirmed-icon">
-                            🟢
-                        </div>
-
-
-                        <div class="notification-details">
-
-                            <div class="notification-top">
-
-                                <span class="notification-title">
-                                    Donation slot confirmed
-                                </span>
-
-                                <span class="badge confirmed-badge">
-                                    CONFIRMED
-                                </span>
-
-                            </div>
-
-
-                            <div class="notification-description">
-                                Your appointment for Whole Blood donation at
-                                Downtown Blood Center on Friday, 10:00 AM
-                                has been confirmed.
-                            </div>
-
-
-                            <div class="notification-time">
-                                1h ago
-                            </div>
-
-
-                            <a href="DonationHistory.aspx"
-                               class="notification-action">
-                                View Booking →
-                            </a>
-
-                        </div>
-
-
-                        <div class="unread-marker"></div>
-
+                    <div class="notification-description">
+                        <%# Eval("Message") %>
                     </div>
 
-
-                    <!-- NOTIFICATION 3 -->
-
-                    <div class="notification-item unread">
-
-
-                        <div class="notification-icon camp-icon">
-                            🔵
-                        </div>
-
-
-                        <div class="notification-details">
-
-                            <div class="notification-top">
-
-                                <span class="notification-title">
-                                    New donation camp nearby
-                                </span>
-
-                            </div>
-
-
-                            <div class="notification-description">
-                                A new community blood drive has been scheduled
-                                at the Community Center this weekend.
-                            </div>
-
-
-                            <div class="notification-time">
-                                3h ago
-                            </div>
-
-
-                            <a href="FindCamps.aspx"
-                               class="notification-action">
-                                View Camp →
-                            </a>
-
-                        </div>
-
-
-                        <div class="unread-marker"></div>
-
+                    <div class="notification-time">
+                        <%# Eval("CreatedAt", "{0:dd MMM yyyy, hh:mm tt}") %>
                     </div>
-
-
-                    <!-- ================= YESTERDAY ================= -->
-
-                    <div class="date-section-title">
-                        Yesterday
-                    </div>
-
-
-                    <!-- NOTIFICATION 4 -->
-
-                    <div class="notification-item read">
-
-
-                        <div class="notification-icon eligibility-icon">
-                            🛡️
-                        </div>
-
-
-                        <div class="notification-details">
-
-                            <div class="notification-top">
-
-                                <span class="notification-title">
-                                    Eligibility reminder
-                                </span>
-
-                            </div>
-
-
-                            <div class="notification-description">
-                                You are now eligible to donate whole blood again.
-                                Check your full eligibility status.
-                            </div>
-
-
-                            <div class="notification-time">
-                                Yesterday, 5:30 PM
-                            </div>
-
-
-                            <a href="Donation_Eligibility.aspx"
-                               class="notification-action">
-                                Check Eligibility →
-                            </a>
-
-                        </div>
-
-                    </div>
-
 
                 </div>
 
+                <%# GetUnreadMarker(Eval("IsRead")) %>
 
+            </div>
+
+        </ItemTemplate>
+
+    </asp:Repeater>
+
+    <asp:Label ID="lblNoNotifications" runat="server"
+        Text="No notifications found."
+        Visible="false"
+        style="display:block; padding:25px; text-align:center; color:#6B7280;">
+    </asp:Label>
+
+</div>
                 <!-- MESSAGE -->
 
                 <asp:Label
