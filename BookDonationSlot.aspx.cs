@@ -8,6 +8,7 @@ using System.Web.UI.WebControls;
 
 namespace WebApplication1
 {
+    public delegate void BookingSuccessHandler(string message);
     public partial class BookDonationSlot : System.Web.UI.Page
     {
         string connectionString =
@@ -311,6 +312,26 @@ namespace WebApplication1
             lblSummaryTime.Text = selectedSlot;
         }
 
+        private void HandleBookingSuccess(string message)
+        {
+            BookingSuccessHandler bookingHandler = ShowBookingMessage;
+
+            bookingHandler += UpdateBookingButton;
+
+            bookingHandler(message);
+        }
+
+        private void ShowBookingMessage(string message)
+        {
+            lblMessage.Text = message;
+        }
+
+        private void UpdateBookingButton(string message)
+        {
+            btnConfirmBooking.Enabled = false;
+            btnConfirmBooking.Text = "Booking Confirmed";
+        }
+
         // =========================================
         // CONFIRM BOOKING
         // =========================================
@@ -427,8 +448,9 @@ namespace WebApplication1
                     }
                 }
 
-                lblMessage.Text =
-                    "Your donation appointment has been booked successfully!";
+                HandleBookingSuccess(
+     "Your donation appointment has been booked successfully!"
+ );
             }
             catch (Exception ex)
             {
