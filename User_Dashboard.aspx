@@ -11,6 +11,8 @@
             width: 100%;
         }
 
+
+
         .welcome-box {
             background: linear-gradient(135deg, #f2edff, #faf8ff);
             border: 1px solid #e5dcfa;
