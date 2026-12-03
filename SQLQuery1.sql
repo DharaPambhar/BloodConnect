@@ -1,0 +1,17 @@
+﻿USE [Blooddonationdb];
+GO
+
+CREATE TABLE dbo.EmailOTP
+(
+    OtpId INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL,
+    OTPHash NVARCHAR(255) NOT NULL,
+    CreatedAt DATETIME NOT NULL,
+    ExpiresAt DATETIME NOT NULL,
+    IsUsed BIT NOT NULL DEFAULT 0,
+
+    CONSTRAINT FK_EmailOTP_Users
+    FOREIGN KEY (UserId)
+    REFERENCES dbo.Users(UserId)
+);
+GO

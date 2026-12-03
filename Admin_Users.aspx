@@ -621,7 +621,7 @@
         </div>
 
         <div class="table-footer">
-            <span>Showing sample user records</span>
+<span>Showing database user records</span>           
             <span>BloodConnect Admin Terminal</span>
         </div>
     </div>

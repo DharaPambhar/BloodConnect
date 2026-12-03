@@ -1,6 +1,8 @@
 ﻿
 using System;
 using System.Data;
+using System.Data.SqlClient;
+using System.Configuration;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web.UI.HtmlControls;
@@ -10,7 +12,14 @@ namespace BloodConnect
 {
     public partial class Admin_Inventory : Page
     {
-        private const string SessionKey = "AdminInventoryTable";
+        private string ConnectionString
+        {
+            get
+            {
+                return ConfigurationManager
+                    .ConnectionStrings["BloodConnectDB"].ConnectionString;
+            }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -18,12 +27,11 @@ namespace BloodConnect
 
             if (!IsPostBack)
             {
-                CreateSampleData();
+                ViewState["EditingInventoryID"] = null;
                 BindInventory();
             }
         }
 
-        // Activate Inventory menu in Admin.Master
         private void SetActiveMenu()
         {
             HtmlAnchor inventoryLink =
@@ -35,59 +43,6 @@ namespace BloodConnect
             }
         }
 
-        // Create sample inventory data
-        private void CreateSampleData()
-        {
-            DataTable dt = new DataTable();
-
-            dt.Columns.Add("InventoryID", typeof(int));
-            dt.Columns.Add("BloodGroup", typeof(string));
-            dt.Columns.Add("BloodBank", typeof(string));
-            dt.Columns.Add("Location", typeof(string));
-            dt.Columns.Add("Available", typeof(int));
-            dt.Columns.Add("Reserved", typeof(int));
-            dt.Columns.Add("Status", typeof(string));
-            dt.Columns.Add("LastUpdated", typeof(DateTime));
-
-            dt.Rows.Add(1, "A+", "City Blood Bank", "Ahmedabad",
-                1420, 84, "Healthy", new DateTime(2026, 8, 15));
-
-            dt.Rows.Add(2, "AB-", "Hope Blood Center", "Rajkot",
-                18, 12, "Critical", new DateTime(2026, 8, 14));
-
-            dt.Rows.Add(3, "O+", "Civil Hospital Blood Bank", "Surat",
-                850, 120, "Healthy", new DateTime(2026, 8, 15));
-
-            dt.Rows.Add(4, "B-", "Red Cross Society", "Vadodara",
-                92, 18, "Low", new DateTime(2026, 8, 13));
-
-            dt.Rows.Add(5, "A-", "City Blood Bank", "Ahmedabad",
-                340, 25, "Moderate", new DateTime(2026, 8, 15));
-
-            dt.Rows.Add(6, "B+", "Hope Blood Center", "Rajkot",
-                2100, 110, "Healthy", new DateTime(2026, 8, 15));
-
-            dt.Rows.Add(7, "O-", "Civil Hospital Blood Bank", "Surat",
-                110, 20, "Low", new DateTime(2026, 8, 14));
-
-            dt.Rows.Add(8, "AB+", "Red Cross Society", "Vadodara",
-                860, 45, "Healthy", new DateTime(2026, 8, 15));
-
-            Session[SessionKey] = dt;
-        }
-
-        // Get inventory table from session
-        private DataTable GetInventoryTable()
-        {
-            if (Session[SessionKey] == null)
-            {
-                CreateSampleData();
-            }
-
-            return Session[SessionKey] as DataTable;
-        }
-
-        // Calculate stock status
         private string GetStockStatus(int available)
         {
             if (available < 50)
@@ -102,64 +57,99 @@ namespace BloodConnect
             return "Healthy";
         }
 
-        // Bind filtered inventory to GridView
-        private void BindInventory()
+        private DataTable GetInventoryTable()
         {
-            DataTable source = GetInventoryTable();
-            DataTable filtered = source.Clone();
+            DataTable dt = new DataTable();
 
-            string search = txtInventorySearch.Text.Trim().ToLower();
-            string bloodGroup = ddlFilterGroup.SelectedValue;
-            string status = ddlFilterStatus.SelectedValue;
-
-            foreach (DataRow row in source.Rows)
+            using (SqlConnection con =
+                new SqlConnection(ConnectionString))
             {
-                string group =
-                    Convert.ToString(row["BloodGroup"]);
+                string query = @"
+                    SELECT InventoryID, BloodGroup, BloodBank,
+                           Location, Available, Reserved,
+                           Status, LastUpdated
+                    FROM dbo.AdminInventory
+                    ORDER BY InventoryID DESC";
 
-                string bank =
-                    Convert.ToString(row["BloodBank"]).ToLower();
-
-                string location =
-                    Convert.ToString(row["Location"]).ToLower();
-
-                string currentStatus =
-                    Convert.ToString(row["Status"]);
-
-                bool matchesSearch =
-                    search == "" ||
-                    group.ToLower().Contains(search) ||
-                    bank.Contains(search) ||
-                    location.Contains(search);
-
-                bool matchesGroup =
-                    bloodGroup == "" || group == bloodGroup;
-
-                bool matchesStatus =
-                    status == "" || currentStatus == status;
-
-                if (matchesSearch && matchesGroup && matchesStatus)
+                using (SqlDataAdapter da =
+                    new SqlDataAdapter(query, con))
                 {
-                    filtered.ImportRow(row);
+                    da.Fill(dt);
                 }
             }
 
-            gvInventory.DataSource = filtered;
-            gvInventory.DataBind();
-
-            lblInventoryCount.Text =
-                filtered.Rows.Count + " records";
-
-            lblInventoryMessage.Text = "";
+            return dt;
         }
 
-        // Search and filter event
+        private void BindInventory()
+        {
+            try
+            {
+                DataTable source = GetInventoryTable();
+                DataTable filtered = source.Clone();
+
+                string search =
+                    txtInventorySearch.Text.Trim().ToLower();
+
+                string bloodGroup =
+                    ddlFilterGroup.SelectedValue;
+
+                string status =
+                    ddlFilterStatus.SelectedValue;
+
+                foreach (DataRow row in source.Rows)
+                {
+                    string group =
+                        Convert.ToString(row["BloodGroup"]);
+
+                    string bank =
+                        Convert.ToString(row["BloodBank"]).ToLower();
+
+                    string location =
+                        Convert.ToString(row["Location"]).ToLower();
+
+                    string currentStatus =
+                        Convert.ToString(row["Status"]);
+
+                    bool matchesSearch =
+                        search == "" ||
+                        group.ToLower().Contains(search) ||
+                        bank.Contains(search) ||
+                        location.Contains(search);
+
+                    bool matchesGroup =
+                        bloodGroup == "" || group == bloodGroup;
+
+                    bool matchesStatus =
+                        status == "" || currentStatus == status;
+
+                    if (matchesSearch && matchesGroup && matchesStatus)
+                    {
+                        filtered.ImportRow(row);
+                    }
+                }
+
+                gvInventory.DataSource = filtered;
+                gvInventory.DataBind();
+
+                lblInventoryCount.Text =
+                    filtered.Rows.Count + " records";
+
+                lblInventoryMessage.Text = "";
+            }
+            catch (Exception ex)
+            {
+                lblInventoryMessage.ForeColor = Color.DarkRed;
+                lblInventoryMessage.Text =
+                    "Unable to load inventory: " + ex.Message;
+            }
+        }
+
         protected void InventoryFilter_Changed(object sender, EventArgs e)
         {
             BindInventory();
         }
 
-        // Clear filters
         protected void lnkClearInventoryFilters_Click(
             object sender, EventArgs e)
         {
@@ -170,49 +160,85 @@ namespace BloodConnect
             BindInventory();
         }
 
-        // Open stock update form
         protected void btnUpdateStock_Click(object sender, EventArgs e)
         {
+            ViewState["EditingInventoryID"] = null;
+
             pnlUpdateStock.Visible = true;
             lblStockMessage.Text = "";
         }
 
-        // Resolve critical stock alert
         protected void btnResolve_Click(object sender, EventArgs e)
         {
-            DataTable dt = GetInventoryTable();
-            bool found = false;
-
-            foreach (DataRow row in dt.Rows)
+            try
             {
-                if (Convert.ToString(row["BloodBank"]) == "Hope Blood Center" &&
-                    Convert.ToString(row["BloodGroup"]) == "AB-")
+                using (SqlConnection con =
+                    new SqlConnection(ConnectionString))
                 {
-                    ddlEditBank.SelectedValue = "Hope Blood Center";
-                    ddlEditGroup.SelectedValue = "AB-";
+                    string query = @"
+                        SELECT TOP 1 InventoryID, BloodBank,
+                               BloodGroup, Available, Reserved
+                        FROM dbo.AdminInventory
+                        WHERE BloodBank = @Bank
+                        AND BloodGroup = @Group
+                        ORDER BY InventoryID";
 
-                    txtAvailableUnits.Text =
-                        Convert.ToString(row["Available"]);
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue(
+                            "@Bank", "Hope Blood Center");
 
-                    txtReservedUnits.Text =
-                        Convert.ToString(row["Reserved"]);
+                        cmd.Parameters.AddWithValue("@Group", "AB-");
 
-                    found = true;
-                    break;
+                        con.Open();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                ViewState["EditingInventoryID"] =
+                                    Convert.ToInt32(reader["InventoryID"]);
+
+                                ddlEditBank.SelectedValue =
+                                    Convert.ToString(reader["BloodBank"]);
+
+                                ddlEditGroup.SelectedValue =
+                                    Convert.ToString(reader["BloodGroup"]);
+
+                                txtAvailableUnits.Text =
+                                    Convert.ToString(reader["Available"]);
+
+                                txtReservedUnits.Text =
+                                    Convert.ToString(reader["Reserved"]);
+
+                                pnlUpdateStock.Visible = true;
+
+                                lblStockMessage.ForeColor = Color.DarkRed;
+                                lblStockMessage.Text =
+                                    "Critical stock record loaded. Update the stock and save.";
+                            }
+                            else
+                            {
+                                ViewState["EditingInventoryID"] = null;
+
+                                pnlUpdateStock.Visible = true;
+
+                                lblStockMessage.ForeColor = Color.DarkRed;
+                                lblStockMessage.Text =
+                                    "Hope Blood Center AB- record was not found in the database.";
+                            }
+                        }
+                    }
                 }
             }
-
-            pnlUpdateStock.Visible = true;
-
-            if (found)
+            catch (Exception ex)
             {
                 lblStockMessage.ForeColor = Color.DarkRed;
                 lblStockMessage.Text =
-                    "Critical stock record loaded. Update the stock and save.";
+                    "Error loading critical stock: " + ex.Message;
             }
         }
 
-        // Edit a selected inventory row
         protected void gvInventory_RowCommand(
             object sender, GridViewCommandEventArgs e)
         {
@@ -221,38 +247,65 @@ namespace BloodConnect
                 int inventoryID;
 
                 if (!int.TryParse(
-                    Convert.ToString(e.CommandArgument), out inventoryID))
+                    Convert.ToString(e.CommandArgument),
+                    out inventoryID))
                 {
                     return;
                 }
 
-                DataTable dt = GetInventoryTable();
-
-                foreach (DataRow row in dt.Rows)
+                try
                 {
-                    if (Convert.ToInt32(row["InventoryID"]) == inventoryID)
+                    using (SqlConnection con =
+                        new SqlConnection(ConnectionString))
                     {
-                        ddlEditBank.SelectedValue =
-                            Convert.ToString(row["BloodBank"]);
+                        string query = @"
+                            SELECT InventoryID, BloodBank,
+                                   BloodGroup, Available, Reserved
+                            FROM dbo.AdminInventory
+                            WHERE InventoryID = @InventoryID";
 
-                        ddlEditGroup.SelectedValue =
-                            Convert.ToString(row["BloodGroup"]);
+                        using (SqlCommand cmd = new SqlCommand(query, con))
+                        {
+                            cmd.Parameters.AddWithValue(
+                                "@InventoryID", inventoryID);
 
-                        txtAvailableUnits.Text =
-                            Convert.ToString(row["Available"]);
+                            con.Open();
 
-                        txtReservedUnits.Text =
-                            Convert.ToString(row["Reserved"]);
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                if (reader.Read())
+                                {
+                                    ViewState["EditingInventoryID"] =
+                                        Convert.ToInt32(reader["InventoryID"]);
 
-                        pnlUpdateStock.Visible = true;
-                        lblStockMessage.Text = "";
-                        break;
+                                    ddlEditBank.SelectedValue =
+                                        Convert.ToString(reader["BloodBank"]);
+
+                                    ddlEditGroup.SelectedValue =
+                                        Convert.ToString(reader["BloodGroup"]);
+
+                                    txtAvailableUnits.Text =
+                                        Convert.ToString(reader["Available"]);
+
+                                    txtReservedUnits.Text =
+                                        Convert.ToString(reader["Reserved"]);
+
+                                    pnlUpdateStock.Visible = true;
+                                    lblStockMessage.Text = "";
+                                }
+                            }
+                        }
                     }
+                }
+                catch (Exception ex)
+                {
+                    lblInventoryMessage.ForeColor = Color.DarkRed;
+                    lblInventoryMessage.Text =
+                        "Error loading stock record: " + ex.Message;
                 }
             }
         }
 
-        // Save updated stock
         protected void btnSaveStock_Click(object sender, EventArgs e)
         {
             int available;
@@ -270,53 +323,136 @@ namespace BloodConnect
 
             string bank = ddlEditBank.SelectedValue;
             string group = ddlEditGroup.SelectedValue;
+            string status = GetStockStatus(available);
 
-            DataTable dt = GetInventoryTable();
-            DataRow matchingRow = null;
-
-            foreach (DataRow row in dt.Rows)
+            try
             {
-                if (Convert.ToString(row["BloodBank"]) == bank &&
-                    Convert.ToString(row["BloodGroup"]) == group)
+                using (SqlConnection con =
+                    new SqlConnection(ConnectionString))
                 {
-                    matchingRow = row;
-                    break;
+                    con.Open();
+
+                    int affectedRows = 0;
+
+                    if (ViewState["EditingInventoryID"] != null)
+                    {
+                        string updateQuery = @"
+                            UPDATE dbo.AdminInventory
+                            SET Available = @Available,
+                                Reserved = @Reserved,
+                                Status = @Status,
+                                LastUpdated = @LastUpdated
+                            WHERE InventoryID = @InventoryID
+                            AND BloodBank = @BloodBank
+                            AND BloodGroup = @BloodGroup";
+
+                        using (SqlCommand cmd =
+                            new SqlCommand(updateQuery, con))
+                        {
+                            cmd.Parameters.AddWithValue(
+                                "@Available", available);
+
+                            cmd.Parameters.AddWithValue(
+                                "@Reserved", reserved);
+
+                            cmd.Parameters.AddWithValue(
+                                "@Status", status);
+
+                            cmd.Parameters.AddWithValue(
+                                "@LastUpdated", DateTime.Today);
+
+                            cmd.Parameters.AddWithValue(
+                                "@InventoryID",
+                                Convert.ToInt32(
+                                    ViewState["EditingInventoryID"]));
+
+                            cmd.Parameters.AddWithValue(
+                                "@BloodBank", bank);
+
+                            cmd.Parameters.AddWithValue(
+                                "@BloodGroup", group);
+
+                            affectedRows = cmd.ExecuteNonQuery();
+                        }
+                    }
+                    else
+                    {
+                        string updateQuery = @"
+                            UPDATE dbo.AdminInventory
+                            SET Available = @Available,
+                                Reserved = @Reserved,
+                                Status = @Status,
+                                LastUpdated = @LastUpdated
+                            WHERE InventoryID = (
+                                SELECT TOP 1 InventoryID
+                                FROM dbo.AdminInventory
+                                WHERE BloodBank = @BloodBank
+                                AND BloodGroup = @BloodGroup
+                                ORDER BY InventoryID
+                            )";
+
+                        using (SqlCommand cmd =
+                            new SqlCommand(updateQuery, con))
+                        {
+                            cmd.Parameters.AddWithValue(
+                                "@Available", available);
+
+                            cmd.Parameters.AddWithValue(
+                                "@Reserved", reserved);
+
+                            cmd.Parameters.AddWithValue(
+                                "@Status", status);
+
+                            cmd.Parameters.AddWithValue(
+                                "@LastUpdated", DateTime.Today);
+
+                            cmd.Parameters.AddWithValue(
+                                "@BloodBank", bank);
+
+                            cmd.Parameters.AddWithValue(
+                                "@BloodGroup", group);
+
+                            affectedRows = cmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    if (affectedRows > 0)
+                    {
+                        ViewState["EditingInventoryID"] = null;
+
+                        pnlUpdateStock.Visible = false;
+
+                        lblInventoryMessage.ForeColor = Color.DarkGreen;
+                        lblInventoryMessage.Text =
+                            "Stock updated successfully for " +
+                            group + " at " + bank + ".";
+
+                        BindInventory();
+                    }
+                    else
+                    {
+                        lblStockMessage.ForeColor = Color.DarkRed;
+                        lblStockMessage.Text =
+                            "No matching inventory record found. Please check the selected blood bank and blood group.";
+                    }
                 }
             }
-
-            if (matchingRow == null)
+            catch (Exception ex)
             {
                 lblStockMessage.ForeColor = Color.DarkRed;
                 lblStockMessage.Text =
-                    "No inventory record exists for this blood bank and blood group.";
-                return;
+                    "Error updating stock: " + ex.Message;
             }
-
-            matchingRow["Available"] = available;
-            matchingRow["Reserved"] = reserved;
-            matchingRow["Status"] = GetStockStatus(available);
-            matchingRow["LastUpdated"] = DateTime.Today;
-
-            Session[SessionKey] = dt;
-
-            pnlUpdateStock.Visible = false;
-
-            lblInventoryMessage.ForeColor = Color.DarkGreen;
-            lblInventoryMessage.Text =
-                "Stock updated successfully for " + group +
-                " at " + bank + ".";
-
-            BindInventory();
         }
 
-        // Cancel stock update
         protected void btnCancelStock_Click(object sender, EventArgs e)
         {
+            ViewState["EditingInventoryID"] = null;
+
             pnlUpdateStock.Visible = false;
             lblStockMessage.Text = "";
         }
 
-        // Apply status and number colors
         protected void gvInventory_RowDataBound(
             object sender, GridViewRowEventArgs e)
         {

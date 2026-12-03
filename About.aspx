@@ -306,7 +306,7 @@
             <div class="about-hero-content">
 
                 <div class="about-tag">
-                    ABOUT BLOOD
+                    ABOUT BLOODCONNECT
                 </div>
 
                 <h1>Connecting People. Saving Lives.</h1>

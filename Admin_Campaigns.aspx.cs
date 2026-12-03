@@ -1,6 +1,8 @@
 ﻿
 using System;
 using System.Data;
+using System.Data.SqlClient;
+using System.Configuration;
 using System.Globalization;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -9,20 +11,13 @@ namespace BloodConnect
 {
     public partial class Admin_Campaigns : System.Web.UI.Page
     {
-        private DataTable Campaigns
+        private string ConnectionString
         {
             get
             {
-                if (Session["CampaignList"] == null)
-                {
-                    Session["CampaignList"] = CreateCampaignTable();
-                }
-
-                return (DataTable)Session["CampaignList"];
-            }
-            set
-            {
-                Session["CampaignList"] = value;
+                return ConfigurationManager
+                    .ConnectionStrings["BloodConnectDB"]
+                    .ConnectionString;
             }
         }
 
@@ -48,111 +43,82 @@ namespace BloodConnect
             }
         }
 
-        private DataTable CreateCampaignTable()
-        {
-            DataTable dt = new DataTable();
-
-            dt.Columns.Add("CampaignID");
-            dt.Columns.Add("CampaignName");
-            dt.Columns.Add("CampaignType");
-            dt.Columns.Add("Location");
-            dt.Columns.Add("CampaignDate");
-            dt.Columns.Add("Donors");
-            dt.Columns.Add("Units");
-            dt.Columns.Add("Status");
-
-            AddCampaign(dt, "CMP-2026-0084", "World Blood Donor Day Drive",
-                "Blood Donation Camp", "Ahmedabad", "16 Aug 2026",
-                "186", "142", "Active");
-
-            AddCampaign(dt, "CMP-2026-0083", "Save Life Community Drive",
-                "Community Drive", "Surat", "22 Aug 2026",
-                "94", "—", "Upcoming");
-
-            AddCampaign(dt, "CMP-2026-0082", "Emergency Blood Drive",
-                "Emergency Blood Drive", "Vadodara", "14 Aug 2026",
-                "128", "96", "Completed");
-
-            AddCampaign(dt, "CMP-2026-0081", "Corporate Blood Donation Camp",
-                "Corporate Drive", "Rajkot", "28 Aug 2026",
-                "72", "—", "Upcoming");
-
-            AddCampaign(dt, "CMP-2026-0079", "City Mall Blood Drive",
-                "Community Drive", "Ahmedabad", "10 Aug 2026",
-                "156", "124", "Completed");
-
-            AddCampaign(dt, "CMP-2026-0078", "Tech Park Awareness",
-                "Awareness Campaign", "Surat", "12 Aug 2026",
-                "82", "—", "Upcoming");
-
-            AddCampaign(dt, "CMP-2026-0077", "University Donation Camp",
-                "Blood Donation Camp", "Vadodara", "08 Aug 2026",
-                "145", "112", "Completed");
-
-            return dt;
-        }
-
-        private void AddCampaign(
-            DataTable dt,
-            string id,
-            string name,
-            string type,
-            string location,
-            string date,
-            string donors,
-            string units,
-            string status)
-        {
-            dt.Rows.Add(id, name, type, location, date,
-                donors, units, status);
-        }
-
+        // LOAD CAMPAIGNS FROM DATABASE
         private void BindCampaigns()
         {
-            DataTable source = Campaigns;
-            DataTable filtered = source.Clone();
-
-            string search = txtSearch.Text.Trim();
-            string selectedStatus = ddlStatus.SelectedValue;
-            string selectedType = ddlType.SelectedValue;
-
-            foreach (DataRow row in source.Rows)
+            try
             {
-                bool matchesSearch =
-                    string.IsNullOrWhiteSpace(search) ||
-                    row["CampaignID"].ToString().IndexOf(
-                        search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    row["CampaignName"].ToString().IndexOf(
-                        search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    row["Location"].ToString().IndexOf(
-                        search, StringComparison.OrdinalIgnoreCase) >= 0;
+                DataTable dt = new DataTable();
 
-                bool matchesStatus =
-                    selectedStatus == "All" ||
-                    row["Status"].ToString() == selectedStatus;
-
-                bool matchesType =
-                    selectedType == "All" ||
-                    row["CampaignType"].ToString() == selectedType;
-
-                if (matchesSearch && matchesStatus && matchesType)
+                using (SqlConnection con = new SqlConnection(ConnectionString))
                 {
-                    filtered.ImportRow(row);
+                    string query = @"
+                        SELECT CampaignID, CampaignName, CampaignType,
+                               Location, CampaignDate, Donors, Units, Status
+                        FROM dbo.AdminCampaigns
+                        ORDER BY CampaignID DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dt);
+                        }
+                    }
                 }
+
+                DataTable filtered = dt.Clone();
+
+                string search = txtSearch.Text.Trim();
+                string selectedStatus = ddlStatus.SelectedValue;
+                string selectedType = ddlType.SelectedValue;
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    bool matchesSearch =
+                        string.IsNullOrWhiteSpace(search) ||
+                        row["CampaignID"].ToString().IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        row["CampaignName"].ToString().IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        row["Location"].ToString().IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0;
+
+                    bool matchesStatus =
+                        selectedStatus == "All" ||
+                        row["Status"].ToString().Equals(
+                            selectedStatus, StringComparison.OrdinalIgnoreCase);
+
+                    bool matchesType =
+                        selectedType == "All" ||
+                        row["CampaignType"].ToString().Equals(
+                            selectedType, StringComparison.OrdinalIgnoreCase);
+
+                    if (matchesSearch && matchesStatus && matchesType)
+                    {
+                        filtered.ImportRow(row);
+                    }
+                }
+
+                gvCampaigns.DataSource = filtered;
+                gvCampaigns.DataBind();
+
+                lblRecordCount.Text =
+                    "Showing " + filtered.Rows.Count + " campaigns";
             }
-
-            gvCampaigns.DataSource = filtered;
-            gvCampaigns.DataBind();
-
-            lblRecordCount.Text =
-                "Showing " + filtered.Rows.Count + " campaigns";
+            catch (Exception ex)
+            {
+                lblRecordCount.Text = "Error loading campaigns: " + ex.Message;
+            }
         }
 
+        // SEARCH
         protected void btnSearch_Click(object sender, EventArgs e)
         {
             BindCampaigns();
         }
 
+        // CLEAR FILTERS
         protected void btnClear_Click(object sender, EventArgs e)
         {
             txtSearch.Text = "";
@@ -162,18 +128,21 @@ namespace BloodConnect
             BindCampaigns();
         }
 
+        // SHOW CREATE FORM
         protected void btnCreateCampaign_Click(object sender, EventArgs e)
         {
             pnlCreateCampaign.Visible = true;
             lblFormMessage.Text = "";
         }
 
+        // CANCEL CREATE FORM
         protected void btnCancelCampaign_Click(object sender, EventArgs e)
         {
             pnlCreateCampaign.Visible = false;
             ClearCampaignForm();
         }
 
+        // SAVE CAMPAIGN TO DATABASE
         protected void btnSaveCampaign_Click(object sender, EventArgs e)
         {
             string name = txtCampaignName.Text.Trim();
@@ -215,51 +184,134 @@ namespace BloodConnect
             string status;
 
             if (campaignDate.Date > DateTime.Today)
-            {
                 status = "Upcoming";
-            }
             else if (campaignDate.Date < DateTime.Today)
-            {
                 status = "Completed";
-            }
             else
-            {
                 status = "Active";
+
+            try
+            {
+                string newID;
+
+                using (SqlConnection con = new SqlConnection(ConnectionString))
+                {
+                    con.Open();
+
+                    using (SqlTransaction transaction =
+                        con.BeginTransaction(IsolationLevel.Serializable))
+                    {
+                        try
+                        {
+                            string year = DateTime.Today.Year.ToString();
+                            string prefix = "CMP-" + year + "-";
+
+                            string idQuery = @"
+                                SELECT ISNULL(
+                                    MAX(TRY_CONVERT(INT, RIGHT(CampaignID, 4))), 0
+                                ) + 1
+                                FROM dbo.AdminCampaigns WITH (UPDLOCK, HOLDLOCK)
+                                WHERE CampaignID LIKE @Prefix + '%'";
+
+                            int nextNumber;
+
+                            using (SqlCommand idCmd =
+                                new SqlCommand(idQuery, con, transaction))
+                            {
+                                idCmd.Parameters.AddWithValue("@Prefix", prefix);
+
+                                nextNumber = Convert.ToInt32(idCmd.ExecuteScalar());
+                            }
+
+                            newID = prefix + nextNumber.ToString("D4");
+
+                            string insertQuery = @"
+                                INSERT INTO dbo.AdminCampaigns
+                                (
+                                    CampaignID,
+                                    CampaignName,
+                                    CampaignType,
+                                    Location,
+                                    CampaignDate,
+                                    Donors,
+                                    Units,
+                                    Status
+                                )
+                                VALUES
+                                (
+                                    @CampaignID,
+                                    @CampaignName,
+                                    @CampaignType,
+                                    @Location,
+                                    @CampaignDate,
+                                    @Donors,
+                                    @Units,
+                                    @Status
+                                )";
+
+                            using (SqlCommand cmd =
+                                new SqlCommand(insertQuery, con, transaction))
+                            {
+                                cmd.Parameters.Add("@CampaignID", SqlDbType.NVarChar, 30)
+                                    .Value = newID;
+
+                                cmd.Parameters.Add("@CampaignName", SqlDbType.NVarChar, 150)
+                                    .Value = name;
+
+                                cmd.Parameters.Add("@CampaignType", SqlDbType.NVarChar, 50)
+                                    .Value = ddlNewType.SelectedValue;
+
+                                cmd.Parameters.Add("@Location", SqlDbType.NVarChar, 100)
+                                    .Value = location;
+
+                                cmd.Parameters.Add("@CampaignDate", SqlDbType.NVarChar, 30)
+                                    .Value = campaignDate.ToString(
+                                        "dd MMM yyyy",
+                                        CultureInfo.InvariantCulture);
+
+                                cmd.Parameters.Add("@Donors", SqlDbType.NVarChar, 20)
+                                    .Value = donors.ToString();
+
+                                cmd.Parameters.Add("@Units", SqlDbType.NVarChar, 20)
+                                    .Value = units.ToString();
+
+                                cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 30)
+                                    .Value = status;
+
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            transaction.Commit();
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
+                    }
+                }
+
+                pnlCreateCampaign.Visible = false;
+                ClearCampaignForm();
+
+                txtSearch.Text = "";
+                ddlStatus.SelectedValue = "All";
+                ddlType.SelectedValue = "All";
+
+                BindCampaigns();
+
+                lblRecordCount.Text =
+                    "Campaign created successfully. ID: " + newID;
             }
-
-            DataTable dt = Campaigns;
-
-            int nextNumber = 78 + dt.Rows.Count;
-
-            string newID = "CMP-2026-" + nextNumber.ToString("D4");
-
-            AddCampaign(
-                dt,
-                newID,
-                name,
-                ddlNewType.SelectedValue,
-                location,
-                campaignDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
-                donors.ToString(),
-                units.ToString(),
-                status
-            );
-
-            Campaigns = dt;
-
-            pnlCreateCampaign.Visible = false;
-            ClearCampaignForm();
-
-            txtSearch.Text = "";
-            ddlStatus.SelectedValue = "All";
-            ddlType.SelectedValue = "All";
-
-            BindCampaigns();
-
-            lblRecordCount.Text =
-                "Campaign created successfully. ID: " + newID;
+            catch (Exception ex)
+            {
+                lblFormMessage.Text =
+                    "Unable to save campaign: " + ex.Message;
+                pnlCreateCampaign.Visible = true;
+            }
         }
 
+        // CLEAR FORM
         private void ClearCampaignForm()
         {
             txtCampaignName.Text = "";
@@ -271,6 +323,7 @@ namespace BloodConnect
             lblFormMessage.Text = "";
         }
 
+        // STATUS BADGES
         protected void gvCampaigns_RowDataBound(
             object sender, GridViewRowEventArgs e)
         {
@@ -284,17 +337,20 @@ namespace BloodConnect
                     switch (lblStatus.Text)
                     {
                         case "Active":
-                            lblStatus.CssClass = "status-badge status-active";
+                            lblStatus.CssClass =
+                                "status-badge status-active";
                             lblStatus.Text = "● Active";
                             break;
 
                         case "Upcoming":
-                            lblStatus.CssClass = "status-badge status-upcoming";
+                            lblStatus.CssClass =
+                                "status-badge status-upcoming";
                             lblStatus.Text = "● Upcoming";
                             break;
 
                         default:
-                            lblStatus.CssClass = "status-badge status-completed";
+                            lblStatus.CssClass =
+                                "status-badge status-completed";
                             lblStatus.Text = "Completed";
                             break;
                     }
@@ -302,30 +358,52 @@ namespace BloodConnect
             }
         }
 
+        // VIEW CAMPAIGN DETAILS
         protected void btnAction_Click(object sender, EventArgs e)
         {
             Button button = sender as Button;
 
             if (button == null)
-            {
                 return;
-            }
 
             string campaignID = button.CommandArgument;
 
-            foreach (DataRow row in Campaigns.Rows)
+            try
             {
-                if (row["CampaignID"].ToString() == campaignID)
+                using (SqlConnection con = new SqlConnection(ConnectionString))
                 {
-                    lblRecordCount.Text =
-                        "Selected: " + row["CampaignName"] +
-                        " | ID: " + campaignID +
-                        " | Location: " + row["Location"] +
-                        " | Date: " + row["CampaignDate"] +
-                        " | Status: " + row["Status"];
+                    string query = @"
+                        SELECT CampaignName, CampaignID, Location,
+                               CampaignDate, Status
+                        FROM dbo.AdminCampaigns
+                        WHERE CampaignID = @CampaignID";
 
-                    return;
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.Add("@CampaignID", SqlDbType.NVarChar, 30)
+                            .Value = campaignID;
+
+                        con.Open();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                lblRecordCount.Text =
+                                    "Selected: " + reader["CampaignName"] +
+                                    " | ID: " + reader["CampaignID"] +
+                                    " | Location: " + reader["Location"] +
+                                    " | Date: " + reader["CampaignDate"] +
+                                    " | Status: " + reader["Status"];
+                            }
+                        }
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                lblRecordCount.Text =
+                    "Unable to view campaign: " + ex.Message;
             }
         }
     }

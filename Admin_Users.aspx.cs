@@ -1,6 +1,8 @@
 ﻿
 using System;
 using System.Data;
+using System.Data.SqlClient;
+using System.Configuration;
 using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -9,64 +11,42 @@ namespace BloodConnect
 {
     public partial class Admin_Users : Page
     {
-        private DataTable UsersTable
+        private string ConnectionString
         {
             get
             {
-                if (Session["AdminUsersTable"] == null)
-                {
-                    Session["AdminUsersTable"] = CreateSampleUsers();
-                }
-
-                return (DataTable)Session["AdminUsersTable"];
-            }
-            set
-            {
-                Session["AdminUsersTable"] = value;
+                return ConfigurationManager
+                    .ConnectionStrings["BloodConnectDB"]
+                    .ConnectionString;
             }
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // Keep Users highlighted in the Admin sidebar.
             if (!IsPostBack)
             {
                 BindUsers();
             }
         }
 
-        private DataTable CreateSampleUsers()
-        {
-            DataTable table = new DataTable();
-
-            table.Columns.Add("UserID", typeof(string));
-            table.Columns.Add("Name", typeof(string));
-            table.Columns.Add("Email", typeof(string));
-            table.Columns.Add("Phone", typeof(string));
-            table.Columns.Add("Role", typeof(string));
-            table.Columns.Add("BloodGroup", typeof(string));
-            table.Columns.Add("Location", typeof(string));
-            table.Columns.Add("Status", typeof(string));
-            table.Columns.Add("Initials", typeof(string));
-
-            table.Rows.Add("BC-8892", "Rahul Shah", "rahul.s@example.com",
-                "9876500001", "DONOR", "O+", "Ahmedabad", "Active", "RS");
-
-            table.Rows.Add("BC-8893", "Priya Patel", "p.patel92@email.com",
-                "9876500002", "SEEKER", "A+", "Surat", "Active", "PP");
-
-            table.Rows.Add("BC-8894", "Amit Kumar", "amit.kumar@domain.in",
-                "9876500003", "DONOR", "B+", "Vadodara", "Pending", "AK");
-
-            table.Rows.Add("BC-8895", "Neha Mehta", "neha.m@mail.com",
-                "9876500004", "SEEKER", "O-", "Rajkot", "Suspended", "NM");
-
-            return table;
-        }
-
+        // LOAD USERS FROM SQL DATABASE
         private void BindUsers()
         {
-            DataTable source = UsersTable;
+            DataTable source = new DataTable();
+
+            using (SqlConnection con = new SqlConnection(ConnectionString))
+            {
+                string query = @"SELECT UserID, Name, Email, Phone,
+                                 Role, BloodGroup, Location, Status, Initials
+                                 FROM dbo.AdminUsers
+                                 ORDER BY CreatedAt DESC";
+
+                using (SqlDataAdapter da = new SqlDataAdapter(query, con))
+                {
+                    da.Fill(source);
+                }
+            }
+
             DataTable filtered = source.Clone();
 
             string search = txtSearch.Text.Trim().ToLower();
@@ -98,24 +78,30 @@ namespace BloodConnect
             gvUsers.DataBind();
 
             lblUserCount.Text = filtered.Rows.Count.ToString();
+
             UpdateSelectedCount();
         }
 
+        // SEARCH AND FILTER
         protected void Filter_Changed(object sender, EventArgs e)
         {
             lblMessage.Text = "";
             BindUsers();
         }
 
+        // REFRESH
         protected void btnRefresh_Click(object sender, EventArgs e)
         {
             txtSearch.Text = "";
             ddlRole.SelectedValue = "ALL";
             ddlStatus.SelectedValue = "ALL";
+
             lblMessage.Text = "";
+
             BindUsers();
         }
 
+        // CHECKBOX SELECTION
         protected void chkSelect_CheckedChanged(object sender, EventArgs e)
         {
             UpdateSelectedCount();
@@ -127,7 +113,8 @@ namespace BloodConnect
 
             foreach (GridViewRow row in gvUsers.Rows)
             {
-                CheckBox checkBox = row.FindControl("chkSelect") as CheckBox;
+                CheckBox checkBox =
+                    row.FindControl("chkSelect") as CheckBox;
 
                 if (checkBox != null && checkBox.Checked)
                 {
@@ -138,51 +125,64 @@ namespace BloodConnect
             lblSelected.Text = selected + " selected";
         }
 
+        // VERIFY BUTTON
         protected void btnVerify_Click(object sender, EventArgs e)
         {
             UpdateSelectedUsers("Verify");
         }
 
+        // SUSPEND BUTTON
         protected void btnSuspend_Click(object sender, EventArgs e)
         {
             UpdateSelectedUsers("Suspend");
         }
 
+        // BULK UPDATE IN DATABASE
         private void UpdateSelectedUsers(string action)
         {
-            DataTable table = UsersTable;
             int updated = 0;
 
-            foreach (GridViewRow gridRow in gvUsers.Rows)
+            using (SqlConnection con = new SqlConnection(ConnectionString))
             {
-                CheckBox checkBox = gridRow.FindControl("chkSelect") as CheckBox;
+                con.Open();
 
-                if (checkBox != null && checkBox.Checked)
+                foreach (GridViewRow row in gvUsers.Rows)
                 {
-                    string userID = gvUsers.DataKeys[gridRow.RowIndex].Value.ToString();
+                    CheckBox checkBox =
+                        row.FindControl("chkSelect") as CheckBox;
 
-                    DataRow[] rows = table.Select(
-                        "UserID = '" + userID.Replace("'", "''") + "'");
-
-                    if (rows.Length > 0)
+                    if (checkBox != null && checkBox.Checked)
                     {
-                        if (action == "Verify" &&
-                            rows[0]["Status"].ToString() == "Pending")
+                        string userID =
+                            gvUsers.DataKeys[row.RowIndex].Value.ToString();
+
+                        string query = "";
+
+                        if (action == "Verify")
                         {
-                            rows[0]["Status"] = "Active";
-                            updated++;
+                            query = @"UPDATE dbo.AdminUsers
+                                      SET Status = 'Active'
+                                      WHERE UserID = @UserID
+                                      AND Status = 'Pending'";
                         }
-                        else if (action == "Suspend" &&
-                                 rows[0]["Status"].ToString() != "Suspended")
+                        else if (action == "Suspend")
                         {
-                            rows[0]["Status"] = "Suspended";
-                            updated++;
+                            query = @"UPDATE dbo.AdminUsers
+                                      SET Status = 'Suspended'
+                                      WHERE UserID = @UserID
+                                      AND Status <> 'Suspended'";
+                        }
+
+                        using (SqlCommand cmd = new SqlCommand(query, con))
+                        {
+                            cmd.Parameters.AddWithValue("@UserID", userID);
+
+                            updated += cmd.ExecuteNonQuery();
                         }
                     }
                 }
             }
 
-            UsersTable = table;
             lblMessage.Text = updated > 0
                 ? updated + " user(s) updated successfully."
                 : "Select applicable users to perform this action.";
@@ -190,53 +190,81 @@ namespace BloodConnect
             BindUsers();
         }
 
+        // INDIVIDUAL USER ACTION
         protected void ddlAction_SelectedIndexChanged(object sender, EventArgs e)
         {
             DropDownList ddl = sender as DropDownList;
-            GridViewRow gridRow = ddl.NamingContainer as GridViewRow;
 
-            if (ddl == null || gridRow == null || ddl.SelectedValue == "")
+            if (ddl == null || ddl.SelectedValue == "")
                 return;
 
-            string userID = gvUsers.DataKeys[gridRow.RowIndex].Value.ToString();
-            DataTable table = UsersTable;
+            GridViewRow row = ddl.NamingContainer as GridViewRow;
 
-            DataRow[] rows = table.Select(
-                "UserID = '" + userID.Replace("'", "''") + "'");
+            if (row == null)
+                return;
 
-            if (rows.Length > 0)
+            string userID =
+                gvUsers.DataKeys[row.RowIndex].Value.ToString();
+
+            string query = "";
+
+            switch (ddl.SelectedValue)
             {
-                switch (ddl.SelectedValue)
+                case "Verify":
+                    query = @"UPDATE dbo.AdminUsers
+                              SET Status = 'Active'
+                              WHERE UserID = @UserID
+                              AND Status = 'Pending'";
+                    break;
+
+                case "Suspend":
+                    query = @"UPDATE dbo.AdminUsers
+                              SET Status = 'Suspended'
+                              WHERE UserID = @UserID";
+                    break;
+
+                case "Activate":
+                    query = @"UPDATE dbo.AdminUsers
+                              SET Status = 'Active'
+                              WHERE UserID = @UserID";
+                    break;
+            }
+
+            if (query != "")
+            {
+                using (SqlConnection con = new SqlConnection(ConnectionString))
+                using (SqlCommand cmd = new SqlCommand(query, con))
                 {
-                    case "Verify":
-                        if (rows[0]["Status"].ToString() == "Pending")
-                            rows[0]["Status"] = "Active";
-                        break;
+                    cmd.Parameters.AddWithValue("@UserID", userID);
 
-                    case "Suspend":
-                        rows[0]["Status"] = "Suspended";
-                        break;
+                    con.Open();
 
-                    case "Activate":
-                        rows[0]["Status"] = "Active";
-                        break;
+                    int result = cmd.ExecuteNonQuery();
+
+                    lblMessage.Text = result > 0
+                        ? "User status updated successfully."
+                        : "User status was not changed.";
                 }
             }
 
-            UsersTable = table;
             BindUsers();
         }
 
+        // ROLE AND STATUS DESIGN
         protected void gvUsers_RowDataBound(object sender, GridViewRowEventArgs e)
         {
             if (e.Row.RowType == DataControlRowType.DataRow)
             {
-                Label roleLabel = e.Row.FindControl("lblRoleBadge") as Label;
-                Label statusLabel = e.Row.FindControl("lblStatus") as Label;
+                Label roleLabel =
+                    e.Row.FindControl("lblRoleBadge") as Label;
+
+                Label statusLabel =
+                    e.Row.FindControl("lblStatus") as Label;
 
                 if (roleLabel != null)
                 {
-                    roleLabel.CssClass = roleLabel.Text == "DONOR"
+                    roleLabel.CssClass =
+                        roleLabel.Text == "DONOR"
                         ? "role-badge role-donor"
                         : "role-badge role-seeker";
                 }
@@ -246,33 +274,39 @@ namespace BloodConnect
                     switch (statusLabel.Text)
                     {
                         case "Active":
-                            statusLabel.CssClass = "status-badge status-active";
+                            statusLabel.CssClass =
+                                "status-badge status-active";
                             break;
 
                         case "Pending":
-                            statusLabel.CssClass = "status-badge status-pending";
+                            statusLabel.CssClass =
+                                "status-badge status-pending";
                             break;
 
                         case "Suspended":
-                            statusLabel.CssClass = "status-badge status-suspended";
+                            statusLabel.CssClass =
+                                "status-badge status-suspended";
                             break;
                     }
                 }
             }
         }
 
+        // SHOW ADD USER PANEL
         protected void btnAddUser_Click(object sender, EventArgs e)
         {
             pnlAddUser.Visible = true;
             lblFormMessage.Text = "";
         }
 
+        // CANCEL ADD USER
         protected void btnCancelAdd_Click(object sender, EventArgs e)
         {
             pnlAddUser.Visible = false;
             lblFormMessage.Text = "";
         }
 
+        // SAVE NEW USER IN SQL DATABASE
         protected void btnSaveUser_Click(object sender, EventArgs e)
         {
             string name = txtName.Text.Trim();
@@ -280,70 +314,165 @@ namespace BloodConnect
             string phone = txtPhone.Text.Trim();
             string location = txtLocation.Text.Trim();
 
-            if (name == "" || email == "" || phone == "" || location == "")
+            if (name == "" || email == "" ||
+                phone == "" || location == "")
             {
-                lblFormMessage.ForeColor = System.Drawing.Color.Firebrick;
-                lblFormMessage.Text = "Please fill in all user fields.";
+                lblFormMessage.ForeColor =
+                    System.Drawing.Color.Firebrick;
+
+                lblFormMessage.Text =
+                    "Please fill in all user fields.";
+
                 return;
             }
 
-            DataTable table = UsersTable;
-
-            bool emailExists = table.AsEnumerable().Any(
-                r => r.Field<string>("Email").Equals(
-                    email, StringComparison.OrdinalIgnoreCase));
-
-            if (emailExists)
+            if (name.Length > 100 || email.Length > 150 ||
+                phone.Length > 30 || location.Length > 100)
             {
-                lblFormMessage.ForeColor = System.Drawing.Color.Firebrick;
-                lblFormMessage.Text = "This email already exists in the sample list.";
+                lblFormMessage.ForeColor =
+                    System.Drawing.Color.Firebrick;
+
+                lblFormMessage.Text =
+                    "One or more fields exceed the allowed length.";
+
                 return;
-            }
-
-            int nextNumber = 8892;
-
-            foreach (DataRow row in table.Rows)
-            {
-                string id = row["UserID"].ToString();
-
-                if (id.StartsWith("BC-"))
-                {
-                    int number;
-                    if (int.TryParse(id.Substring(3), out number) &&
-                        number >= nextNumber)
-                    {
-                        nextNumber = number + 1;
-                    }
-                }
             }
 
             string initials = string.Join("", name
-                .Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Split(new[] { ' ' },
+                StringSplitOptions.RemoveEmptyEntries)
                 .Take(2)
                 .Select(part => part.Substring(0, 1).ToUpper()));
 
-            table.Rows.Add(
-                "BC-" + nextNumber,
-                name,
-                email,
-                phone,
-                ddlNewRole.SelectedValue,
-                ddlNewBloodGroup.SelectedValue,
-                location,
-                "Pending",
-                initials
-            );
+            if (initials == "")
+            {
+                lblFormMessage.ForeColor =
+                    System.Drawing.Color.Firebrick;
 
-            UsersTable = table;
+                lblFormMessage.Text = "Enter a valid name.";
 
-            txtName.Text = "";
-            txtEmail.Text = "";
-            txtPhone.Text = "";
-            txtLocation.Text = "";
-            pnlAddUser.Visible = false;
+                return;
+            }
 
-            lblMessage.Text = "User added successfully with Pending status.";
-            BindUsers();
+            try
+            {
+                using (SqlConnection con =
+                    new SqlConnection(ConnectionString))
+                {
+                    con.Open();
+
+                    // CHECK DUPLICATE EMAIL
+                    string checkQuery =
+                        "SELECT COUNT(*) FROM dbo.AdminUsers WHERE Email = @Email";
+
+                    using (SqlCommand checkCmd =
+                        new SqlCommand(checkQuery, con))
+                    {
+                        checkCmd.Parameters.AddWithValue("@Email", email);
+
+                        int exists =
+                            Convert.ToInt32(checkCmd.ExecuteScalar());
+
+                        if (exists > 0)
+                        {
+                            lblFormMessage.ForeColor =
+                                System.Drawing.Color.Firebrick;
+
+                            lblFormMessage.Text =
+                                "This email already exists.";
+
+                            return;
+                        }
+                    }
+
+                    // GENERATE USER ID
+                    string idQuery = @"
+                        SELECT ISNULL(
+                            MAX(TRY_CONVERT(INT,
+                            SUBSTRING(UserID, 4, 20))), 8891) + 1
+                        FROM dbo.AdminUsers
+                        WHERE UserID LIKE 'BC-%'";
+
+                    int nextNumber;
+
+                    using (SqlCommand idCmd =
+                        new SqlCommand(idQuery, con))
+                    {
+                        nextNumber =
+                            Convert.ToInt32(idCmd.ExecuteScalar());
+                    }
+
+                    string userID = "BC-" + nextNumber;
+
+                    // INSERT USER INTO DATABASE
+                    string insertQuery = @"
+                        INSERT INTO dbo.AdminUsers
+                        (UserID, Name, Email, Phone, Role,
+                         BloodGroup, Location, Status, Initials)
+                        VALUES
+                        (@UserID, @Name, @Email, @Phone, @Role,
+                         @BloodGroup, @Location, @Status, @Initials)";
+
+                    using (SqlCommand cmd =
+                        new SqlCommand(insertQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@UserID", userID);
+                        cmd.Parameters.AddWithValue("@Name", name);
+                        cmd.Parameters.AddWithValue("@Email", email);
+                        cmd.Parameters.AddWithValue("@Phone", phone);
+                        cmd.Parameters.AddWithValue(
+                            "@Role", ddlNewRole.SelectedValue);
+
+                        cmd.Parameters.AddWithValue(
+                            "@BloodGroup", ddlNewBloodGroup.SelectedValue);
+
+                        cmd.Parameters.AddWithValue("@Location", location);
+                        cmd.Parameters.AddWithValue("@Status", "Pending");
+                        cmd.Parameters.AddWithValue("@Initials", initials);
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                // CLEAR FORM
+                txtName.Text = "";
+                txtEmail.Text = "";
+                txtPhone.Text = "";
+                txtLocation.Text = "";
+
+                pnlAddUser.Visible = false;
+
+                lblMessage.Text =
+                    "User added successfully with Pending status.";
+
+                lblFormMessage.Text = "";
+
+                BindUsers();
+            }
+            catch (SqlException ex)
+            {
+                lblFormMessage.ForeColor =
+                    System.Drawing.Color.Firebrick;
+
+                if (ex.Number == 2627 || ex.Number == 2601)
+                {
+                    lblFormMessage.Text =
+                        "This email or User ID already exists.";
+                }
+                else
+                {
+                    lblFormMessage.Text =
+                        "Database error: " + ex.Message;
+                }
+            }
+            catch (Exception ex)
+            {
+                lblFormMessage.ForeColor =
+                    System.Drawing.Color.Firebrick;
+
+                lblFormMessage.Text =
+                    "Error: " + ex.Message;
+            }
         }
     }
 }

@@ -1,6 +1,8 @@
 ﻿
 using System;
 using System.Data;
+using System.Data.SqlClient;
+using System.Configuration;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -8,20 +10,13 @@ namespace BloodConnect
 {
     public partial class Admin_Hospitals : System.Web.UI.Page
     {
-        private DataTable Hospitals
+        private string ConnectionString
         {
             get
             {
-                if (Session["HospitalList"] == null)
-                {
-                    Session["HospitalList"] = CreateHospitalTable();
-                }
-
-                return (DataTable)Session["HospitalList"];
-            }
-            set
-            {
-                Session["HospitalList"] = value;
+                return ConfigurationManager
+                    .ConnectionStrings["BloodConnectDB"]
+                    .ConnectionString;
             }
         }
 
@@ -47,106 +42,84 @@ namespace BloodConnect
             }
         }
 
-        private DataTable CreateHospitalTable()
-        {
-            DataTable dt = new DataTable();
-
-            dt.Columns.Add("HospitalID");
-            dt.Columns.Add("HospitalName");
-            dt.Columns.Add("HospitalType");
-            dt.Columns.Add("Location");
-            dt.Columns.Add("Contact");
-            dt.Columns.Add("Availability");
-            dt.Columns.Add("Connection");
-            dt.Columns.Add("Status");
-
-            AddHospital(dt, "HSP-10126", "City Care Hospital", "Private",
-                "Ahmedabad", "9876543210", "Available", "Connected", "Active");
-
-            AddHospital(dt, "HSP-10125", "Civil Hospital", "Government",
-                "Ahmedabad", "9876532109", "Available", "Connected", "Active");
-
-            AddHospital(dt, "HSP-10124", "LifeCare Hospital", "Private",
-                "Surat", "9876521098", "Available", "Connected", "Active");
-
-            AddHospital(dt, "HSP-10123", "Sunrise Multi-Specialty", "Private",
-                "Vadodara", "9876510987", "Not Available", "Connected", "Active");
-
-            AddHospital(dt, "HSP-10122", "Hope General Hospital", "Trust",
-                "Rajkot", "9876587654", "Available", "Not Connected", "Pending");
-
-            AddHospital(dt, "HSP-10121", "Sterling Hospital", "Private",
-                "Vadodara", "9876554321", "Available", "Connected", "Active");
-
-            AddHospital(dt, "HSP-10120", "Apollo Hospitals", "Private",
-                "Ahmedabad", "9876545678", "Available", "Connected", "Active");
-
-            AddHospital(dt, "HSP-10119", "Zydus Hospital", "Private",
-                "Ahmedabad", "9876534567", "Available", "Connected", "Active");
-
-            return dt;
-        }
-
-        private void AddHospital(
-            DataTable dt,
-            string id,
-            string name,
-            string type,
-            string location,
-            string contact,
-            string availability,
-            string connection,
-            string status)
-        {
-            dt.Rows.Add(id, name, type, location, contact,
-                availability, connection, status);
-        }
-
+        // LOAD HOSPITALS FROM DATABASE
         private void BindHospitals()
         {
-            DataTable source = Hospitals;
-            DataTable filtered = source.Clone();
-
-            string search = txtSearch.Text.Trim();
-            string selectedStatus = ddlStatus.SelectedValue;
-            string selectedType = ddlType.SelectedValue;
-
-            foreach (DataRow row in source.Rows)
+            try
             {
-                bool matchesSearch = string.IsNullOrWhiteSpace(search) ||
-                    row["HospitalID"].ToString().IndexOf(
-                        search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    row["HospitalName"].ToString().IndexOf(
-                        search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    row["Location"].ToString().IndexOf(
-                        search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    row["Contact"].ToString().IndexOf(
-                        search, StringComparison.OrdinalIgnoreCase) >= 0;
+                DataTable dt = new DataTable();
 
-                bool matchesStatus = selectedStatus == "All" ||
-                    row["Status"].ToString() == selectedStatus;
-
-                bool matchesType = selectedType == "All" ||
-                    row["HospitalType"].ToString() == selectedType;
-
-                if (matchesSearch && matchesStatus && matchesType)
+                using (SqlConnection con = new SqlConnection(ConnectionString))
                 {
-                    filtered.ImportRow(row);
+                    string query = @"
+                        SELECT HospitalID, HospitalName, HospitalType,
+                               Location, Contact, Availability,
+                               [Connection], Status
+                        FROM dbo.AdminHospitals
+                        ORDER BY HospitalID DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                    {
+                        da.Fill(dt);
+                    }
                 }
+
+                DataTable filtered = dt.Clone();
+
+                string search = txtSearch.Text.Trim();
+                string selectedStatus = ddlStatus.SelectedValue;
+                string selectedType = ddlType.SelectedValue;
+
+                foreach (DataRow row in dt.Rows)
+                {
+                    bool matchesSearch =
+                        string.IsNullOrWhiteSpace(search) ||
+                        row["HospitalID"].ToString().IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        row["HospitalName"].ToString().IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        row["Location"].ToString().IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        row["Contact"].ToString().IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0;
+
+                    bool matchesStatus =
+                        selectedStatus == "All" ||
+                        row["Status"].ToString().Equals(
+                            selectedStatus, StringComparison.OrdinalIgnoreCase);
+
+                    bool matchesType =
+                        selectedType == "All" ||
+                        row["HospitalType"].ToString().Equals(
+                            selectedType, StringComparison.OrdinalIgnoreCase);
+
+                    if (matchesSearch && matchesStatus && matchesType)
+                    {
+                        filtered.ImportRow(row);
+                    }
+                }
+
+                gvHospitals.DataSource = filtered;
+                gvHospitals.DataBind();
+
+                lblRecordCount.Text =
+                    "Showing " + filtered.Rows.Count + " hospitals";
             }
-
-            gvHospitals.DataSource = filtered;
-            gvHospitals.DataBind();
-
-            lblRecordCount.Text = "Showing " +
-                filtered.Rows.Count + " hospitals";
+            catch (Exception ex)
+            {
+                lblRecordCount.Text =
+                    "Error loading hospitals: " + ex.Message;
+            }
         }
 
+        // SEARCH
         protected void btnSearch_Click(object sender, EventArgs e)
         {
             BindHospitals();
         }
 
+        // CLEAR FILTERS
         protected void btnClear_Click(object sender, EventArgs e)
         {
             txtSearch.Text = "";
@@ -156,26 +129,28 @@ namespace BloodConnect
             BindHospitals();
         }
 
+        // MORE FILTERS
         protected void btnMoreFilters_Click(object sender, EventArgs e)
         {
-            // Apply the selected status and type filters.
             BindHospitals();
-
             lblRecordCount.Text += " • Filters applied";
         }
 
+        // SHOW ADD HOSPITAL FORM
         protected void btnAddHospital_Click(object sender, EventArgs e)
         {
             pnlAddHospital.Visible = true;
             lblFormMessage.Text = "";
         }
 
+        // CANCEL ADD FORM
         protected void btnCancelAdd_Click(object sender, EventArgs e)
         {
             pnlAddHospital.Visible = false;
             ClearHospitalForm();
         }
 
+        // SAVE HOSPITAL TO DATABASE
         protected void btnSaveHospital_Click(object sender, EventArgs e)
         {
             string name = txtHospitalName.Text.Trim();
@@ -196,37 +171,121 @@ namespace BloodConnect
                 return;
             }
 
-            DataTable dt = Hospitals;
+            try
+            {
+                string newID;
 
-            string newID = "HSP-" + (10127 + dt.Rows.Count - 8).ToString();
+                using (SqlConnection con = new SqlConnection(ConnectionString))
+                {
+                    con.Open();
 
-            AddHospital(
-                dt,
-                newID,
-                name,
-                ddlNewType.SelectedValue,
-                location,
-                contact,
-                ddlAvailability.SelectedValue,
-                ddlConnection.SelectedValue,
-                "Pending"
-            );
+                    using (SqlTransaction transaction =
+                        con.BeginTransaction(IsolationLevel.Serializable))
+                    {
+                        try
+                        {
+                            string idQuery = @"
+                                SELECT ISNULL(
+                                    MAX(TRY_CONVERT(INT,
+                                        SUBSTRING(HospitalID, 5, 16))), 10126
+                                ) + 1
+                                FROM dbo.AdminHospitals
+                                WITH (UPDLOCK, HOLDLOCK)
+                                WHERE HospitalID LIKE 'HSP-%'";
 
-            Hospitals = dt;
+                            using (SqlCommand idCmd =
+                                new SqlCommand(idQuery, con, transaction))
+                            {
+                                newID = "HSP-" +
+                                    Convert.ToInt32(idCmd.ExecuteScalar()).ToString();
+                            }
 
-            pnlAddHospital.Visible = false;
-            ClearHospitalForm();
+                            string insertQuery = @"
+                                INSERT INTO dbo.AdminHospitals
+                                (
+                                    HospitalID,
+                                    HospitalName,
+                                    HospitalType,
+                                    Location,
+                                    Contact,
+                                    Availability,
+                                    [Connection],
+                                    Status
+                                )
+                                VALUES
+                                (
+                                    @HospitalID,
+                                    @HospitalName,
+                                    @HospitalType,
+                                    @Location,
+                                    @Contact,
+                                    @Availability,
+                                    @Connection,
+                                    @Status
+                                )";
 
-            ddlStatus.SelectedValue = "All";
-            ddlType.SelectedValue = "All";
-            txtSearch.Text = "";
+                            using (SqlCommand cmd =
+                                new SqlCommand(insertQuery, con, transaction))
+                            {
+                                cmd.Parameters.Add("@HospitalID", SqlDbType.NVarChar, 20)
+                                    .Value = newID;
 
-            BindHospitals();
+                                cmd.Parameters.Add("@HospitalName", SqlDbType.NVarChar, 150)
+                                    .Value = name;
 
-            lblRecordCount.Text =
-                "Hospital added successfully. ID: " + newID;
+                                cmd.Parameters.Add("@HospitalType", SqlDbType.NVarChar, 50)
+                                    .Value = ddlNewType.SelectedValue;
+
+                                cmd.Parameters.Add("@Location", SqlDbType.NVarChar, 100)
+                                    .Value = location;
+
+                                cmd.Parameters.Add("@Contact", SqlDbType.NVarChar, 30)
+                                    .Value = contact;
+
+                                cmd.Parameters.Add("@Availability", SqlDbType.NVarChar, 30)
+                                    .Value = ddlAvailability.SelectedValue;
+
+                                cmd.Parameters.Add("@Connection", SqlDbType.NVarChar, 30)
+                                    .Value = ddlConnection.SelectedValue;
+
+                                cmd.Parameters.Add("@Status", SqlDbType.NVarChar, 30)
+                                    .Value = "Pending";
+
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            transaction.Commit();
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
+                    }
+                }
+
+                pnlAddHospital.Visible = false;
+                ClearHospitalForm();
+
+                txtSearch.Text = "";
+                ddlStatus.SelectedValue = "All";
+                ddlType.SelectedValue = "All";
+
+                BindHospitals();
+
+                lblRecordCount.Text =
+                    "Hospital added successfully. ID: " + newID;
+            }
+            catch (Exception ex)
+            {
+                lblFormMessage.Text =
+                    "Unable to save hospital: " + ex.Message;
+
+                pnlAddHospital.Visible = true;
+            }
         }
 
+        // CHECK ONLY DIGITS
         private bool IsDigitsOnly(string value)
         {
             foreach (char character in value)
@@ -240,25 +299,32 @@ namespace BloodConnect
             return true;
         }
 
+        // CLEAR FORM
         private void ClearHospitalForm()
         {
             txtHospitalName.Text = "";
             txtLocation.Text = "";
             txtContact.Text = "";
+
             ddlNewType.SelectedIndex = 0;
             ddlAvailability.SelectedIndex = 0;
             ddlConnection.SelectedIndex = 0;
+
             lblFormMessage.Text = "";
         }
 
+        // GRIDVIEW STATUS AND LABEL STYLING
         protected void gvHospitals_RowDataBound(
             object sender, GridViewRowEventArgs e)
         {
             if (e.Row.RowType == DataControlRowType.DataRow)
             {
-                Label lblStatus = e.Row.FindControl("lblStatus") as Label;
+                Label lblStatus =
+                    e.Row.FindControl("lblStatus") as Label;
+
                 Label lblAvailability =
                     e.Row.FindControl("lblAvailability") as Label;
+
                 Label lblConnection =
                     e.Row.FindControl("lblConnection") as Label;
 
@@ -266,11 +332,13 @@ namespace BloodConnect
                 {
                     if (lblStatus.Text == "Active")
                     {
-                        lblStatus.CssClass = "status-badge status-active";
+                        lblStatus.CssClass =
+                            "status-badge status-active";
                     }
                     else
                     {
-                        lblStatus.CssClass = "status-badge status-pending";
+                        lblStatus.CssClass =
+                            "status-badge status-pending";
                     }
                 }
 
@@ -302,26 +370,56 @@ namespace BloodConnect
             }
         }
 
+        // VIEW HOSPITAL DETAILS FROM DATABASE
         protected void btnAction_Click(object sender, EventArgs e)
         {
             Button button = sender as Button;
 
-            if (button != null)
-            {
-                string hospitalID = button.CommandArgument;
+            if (button == null)
+                return;
 
-                foreach (DataRow row in Hospitals.Rows)
+            string hospitalID = button.CommandArgument;
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(ConnectionString))
                 {
-                    if (row["HospitalID"].ToString() == hospitalID)
+                    string query = @"
+                        SELECT HospitalName, HospitalID, Location,
+                               Contact, Status, HospitalType,
+                               Availability, [Connection]
+                        FROM dbo.AdminHospitals
+                        WHERE HospitalID = @HospitalID";
+
+                    using (SqlCommand cmd = new SqlCommand(query, con))
                     {
-                        lblRecordCount.Text =
-                            "Selected: " + row["HospitalName"] +
-                            " (" + hospitalID + "), " +
-                            row["Location"] + ", Contact: " +
-                            row["Contact"] + ", Status: " + row["Status"];
-                        break;
+                        cmd.Parameters.Add("@HospitalID", SqlDbType.NVarChar, 20)
+                            .Value = hospitalID;
+
+                        con.Open();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                lblRecordCount.Text =
+                                    "Selected: " + reader["HospitalName"] +
+                                    " (" + reader["HospitalID"] + "), " +
+                                    reader["Location"] +
+                                    ", Contact: " + reader["Contact"] +
+                                    ", Type: " + reader["HospitalType"] +
+                                    ", Availability: " + reader["Availability"] +
+                                    ", Connection: " + reader["Connection"] +
+                                    ", Status: " + reader["Status"];
+                            }
+                        }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                lblRecordCount.Text =
+                    "Unable to view hospital: " + ex.Message;
             }
         }
     }

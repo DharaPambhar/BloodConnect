@@ -1,6 +1,8 @@
 ﻿
 using System;
 using System.Data;
+using System.Data.SqlClient;
+using System.Configuration;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web.UI.HtmlControls;
@@ -10,7 +12,15 @@ namespace BloodConnect
 {
     public partial class Admin_BloodBanks : Page
     {
-        private const string SessionKey = "AdminBloodBanksTable";
+        private string ConnectionString
+        {
+            get
+            {
+                return ConfigurationManager
+                    .ConnectionStrings["BloodConnectDB"]
+                    .ConnectionString;
+            }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -18,7 +28,6 @@ namespace BloodConnect
 
             if (!IsPostBack)
             {
-                CreateSampleData();
                 BindBloodBanks();
             }
         }
@@ -32,44 +41,26 @@ namespace BloodConnect
                 link.Attributes["class"] = "menu-link active";
         }
 
-        private void CreateSampleData()
+        private DataTable GetBloodBanksTable()
         {
             DataTable dt = new DataTable();
 
-            dt.Columns.Add("BankName", typeof(string));
-            dt.Columns.Add("Phone", typeof(string));
-            dt.Columns.Add("BankID", typeof(string));
-            dt.Columns.Add("Type", typeof(string));
-            dt.Columns.Add("Location", typeof(string));
-            dt.Columns.Add("Units", typeof(int));
-            dt.Columns.Add("StockStatus", typeof(string));
-            dt.Columns.Add("Status", typeof(string));
+            using (SqlConnection con = new SqlConnection(ConnectionString))
+            {
+                string query = @"
+                    SELECT BankID, BankName, Phone, Type,
+                           Location, Units, StockStatus, Status
+                    FROM dbo.AdminBloodBanks
+                    ORDER BY BankName";
 
-            dt.Rows.Add("City Blood Bank", "+91 98765 43210",
-                "BB-10048", "Government", "Ahmedabad",
-                1842, "Healthy", "Active");
+                using (SqlCommand cmd = new SqlCommand(query, con))
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    da.Fill(dt);
+                }
+            }
 
-            dt.Rows.Add("LifeCare Blood Bank", "+91 98765 32111",
-                "BB-10047", "Private", "Surat",
-                1264, "Healthy", "Active");
-
-            dt.Rows.Add("Hope Blood Center", "+91 98765 43212",
-                "BB-10046", "NGO", "Rajkot",
-                486, "Low", "Active");
-
-            dt.Rows.Add("Civil Hospital Blood Bank", "+91 98765 43213",
-                "BB-10045", "Hospital", "Vadodara",
-                182, "Critical", "Active");
-
-            Session[SessionKey] = dt;
-        }
-
-        private DataTable GetBloodBanksTable()
-        {
-            if (Session[SessionKey] == null)
-                CreateSampleData();
-
-            return Session[SessionKey] as DataTable;
+            return dt;
         }
 
         private string GetStockStatus(int units)
@@ -85,52 +76,61 @@ namespace BloodConnect
 
         private void BindBloodBanks()
         {
-            DataTable source = GetBloodBanksTable();
-            DataTable filtered = source.Clone();
-
-            string search = txtBankSearch.Text.Trim().ToLower();
-            string status = ddlStatusFilter.SelectedValue;
-            string type = ddlTypeFilter.SelectedValue;
-            string location = ddlLocationFilter.SelectedValue;
-
-            foreach (DataRow row in source.Rows)
+            try
             {
-                string name = Convert.ToString(row["BankName"]).ToLower();
-                string bankID = Convert.ToString(row["BankID"]).ToLower();
-                string city = Convert.ToString(row["Location"]).ToLower();
-                string phone = Convert.ToString(row["Phone"]).ToLower();
+                DataTable source = GetBloodBanksTable();
+                DataTable filtered = source.Clone();
 
-                bool matchesSearch =
-                    search == "" ||
-                    name.Contains(search) ||
-                    bankID.Contains(search) ||
-                    city.Contains(search) ||
-                    phone.Contains(search);
+                string search = txtBankSearch.Text.Trim().ToLower();
+                string status = ddlStatusFilter.SelectedValue;
+                string type = ddlTypeFilter.SelectedValue;
+                string location = ddlLocationFilter.SelectedValue;
 
-                bool matchesStatus =
-                    status == "" ||
-                    Convert.ToString(row["Status"]) == status;
-
-                bool matchesType =
-                    type == "" ||
-                    Convert.ToString(row["Type"]) == type;
-
-                bool matchesLocation =
-                    location == "" ||
-                    Convert.ToString(row["Location"]) == location;
-
-                if (matchesSearch && matchesStatus &&
-                    matchesType && matchesLocation)
+                foreach (DataRow row in source.Rows)
                 {
-                    filtered.ImportRow(row);
+                    string name = Convert.ToString(row["BankName"]).ToLower();
+                    string bankID = Convert.ToString(row["BankID"]).ToLower();
+                    string city = Convert.ToString(row["Location"]).ToLower();
+                    string phone = Convert.ToString(row["Phone"]).ToLower();
+
+                    bool matchesSearch =
+                        search == "" ||
+                        name.Contains(search) ||
+                        bankID.Contains(search) ||
+                        city.Contains(search) ||
+                        phone.Contains(search);
+
+                    bool matchesStatus =
+                        status == "" ||
+                        Convert.ToString(row["Status"]) == status;
+
+                    bool matchesType =
+                        type == "" ||
+                        Convert.ToString(row["Type"]) == type;
+
+                    bool matchesLocation =
+                        location == "" ||
+                        Convert.ToString(row["Location"]) == location;
+
+                    if (matchesSearch && matchesStatus &&
+                        matchesType && matchesLocation)
+                    {
+                        filtered.ImportRow(row);
+                    }
                 }
+
+                gvBloodBanks.DataSource = filtered;
+                gvBloodBanks.DataBind();
+
+                lblBankCount.Text = filtered.Rows.Count + " records";
+                lblBankMessage.Text = "";
             }
-
-            gvBloodBanks.DataSource = filtered;
-            gvBloodBanks.DataBind();
-
-            lblBankCount.Text = filtered.Rows.Count + " records";
-            lblBankMessage.Text = "";
+            catch (Exception ex)
+            {
+                lblBankMessage.ForeColor = Color.DarkRed;
+                lblBankMessage.Text =
+                    "Error loading blood banks: " + ex.Message;
+            }
         }
 
         protected void BankFilter_Changed(object sender, EventArgs e)
@@ -169,61 +169,93 @@ namespace BloodConnect
 
             int units;
 
-            if (name == "" || phone == "" || bankID == "" || location == "")
+            if (name == "" || phone == "" ||
+                bankID == "" || location == "")
             {
                 lblFormMessage.ForeColor = Color.DarkRed;
-                lblFormMessage.Text = "Please fill in all blood bank details.";
+                lblFormMessage.Text =
+                    "Please fill in all blood bank details.";
                 return;
             }
 
-            if (!int.TryParse(txtBankUnits.Text.Trim(), out units) || units < 0)
+            if (!int.TryParse(txtBankUnits.Text.Trim(), out units) ||
+                units < 0)
             {
                 lblFormMessage.ForeColor = Color.DarkRed;
-                lblFormMessage.Text = "Enter a valid non-negative number of blood units.";
+                lblFormMessage.Text =
+                    "Enter a valid non-negative number of blood units.";
                 return;
-            }
-
-            DataTable dt = GetBloodBanksTable();
-
-            foreach (DataRow existing in dt.Rows)
-            {
-                if (Convert.ToString(existing["BankID"])
-                    .Equals(bankID, StringComparison.OrdinalIgnoreCase))
-                {
-                    lblFormMessage.ForeColor = Color.DarkRed;
-                    lblFormMessage.Text = "This Bank ID already exists.";
-                    return;
-                }
             }
 
             string stockStatus = GetStockStatus(units);
 
-            dt.Rows.Add(
-                name,
-                phone,
-                bankID,
-                ddlNewType.SelectedValue,
-                location,
-                units,
-                stockStatus,
-                ddlNewStatus.SelectedValue
-            );
+            try
+            {
+                using (SqlConnection con =
+                    new SqlConnection(ConnectionString))
+                {
+                    string query = @"
+                        INSERT INTO dbo.AdminBloodBanks
+                        (BankID, BankName, Phone, Type, Location,
+                         Units, StockStatus, Status)
+                        VALUES
+                        (@BankID, @BankName, @Phone, @Type, @Location,
+                         @Units, @StockStatus, @Status)";
 
-            Session[SessionKey] = dt;
+                    using (SqlCommand cmd = new SqlCommand(query, con))
+                    {
+                        cmd.Parameters.AddWithValue("@BankID", bankID);
+                        cmd.Parameters.AddWithValue("@BankName", name);
+                        cmd.Parameters.AddWithValue("@Phone", phone);
+                        cmd.Parameters.AddWithValue("@Type",
+                            ddlNewType.SelectedValue);
+                        cmd.Parameters.AddWithValue("@Location", location);
+                        cmd.Parameters.AddWithValue("@Units", units);
+                        cmd.Parameters.AddWithValue("@StockStatus",
+                            stockStatus);
+                        cmd.Parameters.AddWithValue("@Status",
+                            ddlNewStatus.SelectedValue);
 
-            txtBankName.Text = "";
-            txtBankPhone.Text = "";
-            txtBankID.Text = "";
-            txtBankLocation.Text = "";
-            txtBankUnits.Text = "";
+                        con.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                }
 
-            pnlAddBloodBank.Visible = false;
+                txtBankName.Text = "";
+                txtBankPhone.Text = "";
+                txtBankID.Text = "";
+                txtBankLocation.Text = "";
+                txtBankUnits.Text = "";
 
-            lblBankMessage.ForeColor = Color.DarkGreen;
-            lblBankMessage.Text =
-                "Blood bank " + name + " was added successfully.";
+                pnlAddBloodBank.Visible = false;
 
-            BindBloodBanks();
+                lblBankMessage.ForeColor = Color.DarkGreen;
+                lblBankMessage.Text =
+                    "Blood bank " + name +
+                    " was added successfully.";
+
+                BindBloodBanks();
+            }
+            catch (SqlException ex)
+            {
+                lblFormMessage.ForeColor = Color.DarkRed;
+
+                if (ex.Number == 2627 || ex.Number == 2601)
+                {
+                    lblFormMessage.Text =
+                        "This Bank ID already exists.";
+                }
+                else
+                {
+                    lblFormMessage.Text =
+                        "Database error: " + ex.Message;
+                }
+            }
+            catch (Exception ex)
+            {
+                lblFormMessage.ForeColor = Color.DarkRed;
+                lblFormMessage.Text = ex.Message;
+            }
         }
 
         protected void gvBloodBanks_RowCommand(
@@ -232,20 +264,48 @@ namespace BloodConnect
             if (e.CommandName == "ViewBank")
             {
                 string bankID = Convert.ToString(e.CommandArgument);
-                DataTable dt = GetBloodBanksTable();
 
-                foreach (DataRow row in dt.Rows)
+                try
                 {
-                    if (Convert.ToString(row["BankID"]) == bankID)
+                    using (SqlConnection con =
+                        new SqlConnection(ConnectionString))
                     {
-                        lblBankMessage.ForeColor = Color.DarkSlateBlue;
-                        lblBankMessage.Text =
-                            "Selected: " + Convert.ToString(row["BankName"]) +
-                            " | ID: " + bankID +
-                            " | Location: " + Convert.ToString(row["Location"]) +
-                            " | Status: " + Convert.ToString(row["Status"]);
-                        break;
+                        string query = @"
+                            SELECT BankName, Location, Status
+                            FROM dbo.AdminBloodBanks
+                            WHERE BankID = @BankID";
+
+                        using (SqlCommand cmd =
+                            new SqlCommand(query, con))
+                        {
+                            cmd.Parameters.AddWithValue("@BankID", bankID);
+
+                            con.Open();
+
+                            using (SqlDataReader reader = cmd.ExecuteReader())
+                            {
+                                if (reader.Read())
+                                {
+                                    lblBankMessage.ForeColor =
+                                        Color.DarkSlateBlue;
+
+                                    lblBankMessage.Text =
+                                        "Selected: " +
+                                        Convert.ToString(reader["BankName"]) +
+                                        " | ID: " + bankID +
+                                        " | Location: " +
+                                        Convert.ToString(reader["Location"]) +
+                                        " | Status: " +
+                                        Convert.ToString(reader["Status"]);
+                                }
+                            }
+                        }
                     }
+                }
+                catch (Exception ex)
+                {
+                    lblBankMessage.ForeColor = Color.DarkRed;
+                    lblBankMessage.Text = ex.Message;
                 }
             }
         }
@@ -290,15 +350,18 @@ namespace BloodConnect
                 switch (status)
                 {
                     case "Active":
-                        statusLabel.CssClass = "status-badge bank-active";
+                        statusLabel.CssClass =
+                            "status-badge bank-active";
                         break;
 
                     case "Pending":
-                        statusLabel.CssClass = "status-badge bank-pending";
+                        statusLabel.CssClass =
+                            "status-badge bank-pending";
                         break;
 
                     default:
-                        statusLabel.CssClass = "status-badge bank-inactive";
+                        statusLabel.CssClass =
+                            "status-badge bank-inactive";
                         break;
                 }
             }

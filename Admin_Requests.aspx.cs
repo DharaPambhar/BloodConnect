@@ -1,6 +1,8 @@
-﻿using System;
+﻿
+using System;
 using System.Data;
-using System.Web;
+using System.Data.SqlClient;
+using System.Configuration;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web.UI.HtmlControls;
@@ -9,7 +11,14 @@ namespace BloodConnect
 {
     public partial class Admin_Requests : Page
     {
-        private const string SessionKey = "AdminBloodRequestsTable";
+        private string ConnectionString
+        {
+            get
+            {
+                return ConfigurationManager
+                    .ConnectionStrings["BloodConnectDB"].ConnectionString;
+            }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -17,14 +26,14 @@ namespace BloodConnect
 
             if (!IsPostBack)
             {
-                CreateSampleData();
                 BindRequests();
             }
         }
 
         private void SetActiveMenu()
         {
-            HtmlAnchor requestsLink = Master.FindControl("lnkRequests") as HtmlAnchor;
+            HtmlAnchor requestsLink =
+                Master.FindControl("lnkRequests") as HtmlAnchor;
 
             if (requestsLink != null)
             {
@@ -34,106 +43,93 @@ namespace BloodConnect
 
         private DataTable GetRequestsTable()
         {
-            if (Session[SessionKey] == null)
-            {
-                CreateSampleData();
-            }
-
-            return Session[SessionKey] as DataTable;
-        }
-
-        private void CreateSampleData()
-        {
             DataTable dt = new DataTable();
 
-            dt.Columns.Add("RequestID", typeof(string));
-            dt.Columns.Add("Patient", typeof(string));
-            dt.Columns.Add("BloodGroup", typeof(string));
-            dt.Columns.Add("Units", typeof(int));
-            dt.Columns.Add("Hospital", typeof(string));
-            dt.Columns.Add("Location", typeof(string));
-            dt.Columns.Add("Urgency", typeof(string));
-            dt.Columns.Add("Status", typeof(string));
-            dt.Columns.Add("RequestDate", typeof(DateTime));
+            using (SqlConnection con =
+                new SqlConnection(ConnectionString))
+            {
+                string query = @"
+                    SELECT RequestID, Patient, BloodGroup, Units,
+                           Hospital, Location, Urgency, Status, RequestDate
+                    FROM dbo.AdminRequests
+                    ORDER BY RequestDate DESC";
 
-            dt.Rows.Add("BR-2026-001248", "Rahul Shah", "O+", 2,
-                "City Care Hospital", "Ahmedabad", "Critical", "Active",
-                new DateTime(2024, 10, 24));
+                using (SqlDataAdapter da =
+                    new SqlDataAdapter(query, con))
+                {
+                    da.Fill(dt);
+                }
+            }
 
-            dt.Rows.Add("BR-2026-001247", "Priya Patel", "A+", 3,
-                "LifeCare Hospital", "Surat", "High", "Pending",
-                new DateTime(2024, 10, 24));
-
-            dt.Rows.Add("BR-2026-001246", "Amit Kumar", "B+", 1,
-                "City Hospital", "Vadodara", "Medium", "Fulfilled",
-                new DateTime(2024, 10, 23));
-
-            dt.Rows.Add("BR-2026-001245", "Neha Mehta", "O-", 2,
-                "Civil Hospital", "Rajkot", "Critical", "Cancelled",
-                new DateTime(2024, 10, 23));
-
-            dt.Rows.Add("BR-2026-001244", "Suresh Raina", "B-", 4,
-                "Apollo Hospital", "Chennai", "High", "Fulfilled",
-                new DateTime(2024, 10, 22));
-
-            dt.Rows.Add("BR-2026-001243", "Vikram Singh", "AB+", 2,
-                "Fortis Hospital", "Delhi", "Critical", "Active",
-                new DateTime(2024, 10, 22));
-
-            dt.Rows.Add("BR-2026-001242", "Anjali Sharma", "O+", 1,
-                "Max Healthcare", "Mumbai", "Medium", "Pending",
-                new DateTime(2024, 10, 21));
-
-            Session[SessionKey] = dt;
+            return dt;
         }
 
         private void BindRequests()
         {
-            DataTable source = GetRequestsTable();
-            DataTable filtered = source.Clone();
-
-            string search = txtSearch.Text.Trim().ToLower();
-            string bloodGroup = ddlBloodGroup.SelectedValue.Trim();
-            string status = ddlStatus.SelectedValue.Trim();
-            string urgency = ddlUrgency.SelectedValue.Trim();
-
-            foreach (DataRow row in source.Rows)
+            try
             {
-                string requestId = Convert.ToString(row["RequestID"]).ToLower();
-                string patient = Convert.ToString(row["Patient"]).ToLower();
-                string hospital = Convert.ToString(row["Hospital"]).ToLower();
-                string location = Convert.ToString(row["Location"]).ToLower();
+                DataTable source = GetRequestsTable();
+                DataTable filtered = source.Clone();
 
-                bool matchesSearch =
-                    search == "" ||
-                    requestId.Contains(search) ||
-                    patient.Contains(search) ||
-                    hospital.Contains(search) ||
-                    location.Contains(search);
+                string search = txtSearch.Text.Trim().ToLower();
+                string bloodGroup = ddlBloodGroup.SelectedValue.Trim();
+                string status = ddlStatus.SelectedValue.Trim();
+                string urgency = ddlUrgency.SelectedValue.Trim();
 
-                bool matchesBloodGroup =
-                    bloodGroup == "" ||
-                    Convert.ToString(row["BloodGroup"]) == bloodGroup;
-
-                bool matchesStatus =
-                    status == "" ||
-                    Convert.ToString(row["Status"]) == status;
-
-                bool matchesUrgency =
-                    urgency == "" ||
-                    Convert.ToString(row["Urgency"]) == urgency;
-
-                if (matchesSearch && matchesBloodGroup &&
-                    matchesStatus && matchesUrgency)
+                foreach (DataRow row in source.Rows)
                 {
-                    filtered.ImportRow(row);
+                    string requestId =
+                        Convert.ToString(row["RequestID"]).ToLower();
+
+                    string patient =
+                        Convert.ToString(row["Patient"]).ToLower();
+
+                    string hospital =
+                        Convert.ToString(row["Hospital"]).ToLower();
+
+                    string location =
+                        Convert.ToString(row["Location"]).ToLower();
+
+                    bool matchesSearch =
+                        search == "" ||
+                        requestId.Contains(search) ||
+                        patient.Contains(search) ||
+                        hospital.Contains(search) ||
+                        location.Contains(search);
+
+                    bool matchesBloodGroup =
+                        bloodGroup == "" ||
+                        Convert.ToString(row["BloodGroup"]) == bloodGroup;
+
+                    bool matchesStatus =
+                        status == "" ||
+                        Convert.ToString(row["Status"]) == status;
+
+                    bool matchesUrgency =
+                        urgency == "" ||
+                        Convert.ToString(row["Urgency"]) == urgency;
+
+                    if (matchesSearch && matchesBloodGroup &&
+                        matchesStatus && matchesUrgency)
+                    {
+                        filtered.ImportRow(row);
+                    }
                 }
+
+                gvRequests.DataSource = filtered;
+                gvRequests.DataBind();
+
+                lblRequestCount.Text =
+                    filtered.Rows.Count + " requests";
             }
+            catch (Exception ex)
+            {
+                lblActionMessage.ForeColor =
+                    System.Drawing.Color.DarkRed;
 
-            gvRequests.DataSource = filtered;
-            gvRequests.DataBind();
-
-            lblRequestCount.Text = filtered.Rows.Count + " requests";
+                lblActionMessage.Text =
+                    "Unable to load requests: " + ex.Message;
+            }
         }
 
         protected void Filter_Changed(object sender, EventArgs e)
@@ -149,6 +145,7 @@ namespace BloodConnect
             ddlUrgency.SelectedIndex = 0;
 
             lblActionMessage.Text = "";
+
             BindRequests();
         }
 
@@ -176,57 +173,93 @@ namespace BloodConnect
 
             if (patient == "" || bloodGroup == "" ||
                 hospital == "" || location == "" || urgency == "" ||
-                !int.TryParse(txtUnits.Text.Trim(), out units) || units <= 0)
+                !int.TryParse(txtUnits.Text.Trim(), out units) ||
+                units <= 0)
             {
-                lblCreateMessage.ForeColor = System.Drawing.Color.DarkRed;
+                lblCreateMessage.ForeColor =
+                    System.Drawing.Color.DarkRed;
+
                 lblCreateMessage.Text =
                     "Please enter all details and a valid number of units.";
+
                 return;
             }
 
-            DataTable dt = GetRequestsTable();
-
-            int nextNumber = 1249;
-
-            foreach (DataRow row in dt.Rows)
+            try
             {
-                string id = Convert.ToString(row["RequestID"]);
-                string numberPart = id.Substring(id.Length - 6);
-
-                int currentNumber;
-
-                if (int.TryParse(numberPart, out currentNumber) &&
-                    currentNumber >= nextNumber)
+                using (SqlConnection con =
+                    new SqlConnection(ConnectionString))
                 {
-                    nextNumber = currentNumber + 1;
+                    con.Open();
+
+                    string idQuery = @"
+                        SELECT ISNULL(
+                            MAX(TRY_CONVERT(INT, SUBSTRING(RequestID, 9, 20))),
+                            0
+                        ) + 1
+                        FROM dbo.AdminRequests
+                        WHERE RequestID LIKE @Prefix";
+
+                    int nextNumber;
+
+                    using (SqlCommand idCmd =
+                        new SqlCommand(idQuery, con))
+                    {
+                        idCmd.Parameters.AddWithValue(
+                            "@Prefix", "BR-" + DateTime.Now.Year + "-%");
+
+                        nextNumber = Convert.ToInt32(idCmd.ExecuteScalar());
+                    }
+
+                    string newRequestID =
+                        "BR-" + DateTime.Now.Year + "-" +
+                        nextNumber.ToString("D6");
+
+                    string insertQuery = @"
+                        INSERT INTO dbo.AdminRequests
+                        (RequestID, Patient, BloodGroup, Units,
+                         Hospital, Location, Urgency, Status, RequestDate)
+                        VALUES
+                        (@RequestID, @Patient, @BloodGroup, @Units,
+                         @Hospital, @Location, @Urgency, @Status, @RequestDate)";
+
+                    using (SqlCommand cmd =
+                        new SqlCommand(insertQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@RequestID", newRequestID);
+                        cmd.Parameters.AddWithValue("@Patient", patient);
+                        cmd.Parameters.AddWithValue("@BloodGroup", bloodGroup);
+                        cmd.Parameters.AddWithValue("@Units", units);
+                        cmd.Parameters.AddWithValue("@Hospital", hospital);
+                        cmd.Parameters.AddWithValue("@Location", location);
+                        cmd.Parameters.AddWithValue("@Urgency", urgency);
+                        cmd.Parameters.AddWithValue("@Status", "Pending");
+                        cmd.Parameters.AddWithValue("@RequestDate", DateTime.Today);
+
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    ClearCreateForm();
+                    pnlCreateRequest.Visible = false;
+
+                    lblActionMessage.ForeColor =
+                        System.Drawing.Color.DarkGreen;
+
+                    lblActionMessage.Text =
+                        "Request " + newRequestID +
+                        " created successfully.";
                 }
+
+                BindRequests();
             }
+            catch (Exception ex)
+            {
+                lblCreateMessage.ForeColor =
+                    System.Drawing.Color.DarkRed;
 
-            string newRequestID =
-                "BR-2026-" + nextNumber.ToString("D6");
-
-            dt.Rows.Add(
-                newRequestID,
-                patient,
-                bloodGroup,
-                units,
-                hospital,
-                location,
-                urgency,
-                "Pending",
-                DateTime.Today
-            );
-
-            Session[SessionKey] = dt;
-
-            ClearCreateForm();
-            pnlCreateRequest.Visible = false;
-
-            lblActionMessage.ForeColor = System.Drawing.Color.DarkGreen;
-            lblActionMessage.Text =
-                "Request " + newRequestID + " created successfully.";
-
-            BindRequests();
+                lblCreateMessage.Text =
+                    "Error creating request: " + ex.Message;
+            }
         }
 
         private void ClearCreateForm()
@@ -254,6 +287,7 @@ namespace BloodConnect
                 if (urgencyLabel != null)
                 {
                     string urgency = urgencyLabel.Text.Trim();
+
                     urgencyLabel.CssClass = "urgency-badge";
 
                     if (urgency == "Critical")
@@ -267,6 +301,7 @@ namespace BloodConnect
                 if (statusLabel != null)
                 {
                     string status = statusLabel.Text.Trim();
+
                     statusLabel.CssClass = "status-badge";
 
                     if (status == "Active")
@@ -287,29 +322,58 @@ namespace BloodConnect
             if (e.CommandName == "FulfillRequest")
             {
                 string requestID = Convert.ToString(e.CommandArgument);
-                DataTable dt = GetRequestsTable();
 
-                foreach (DataRow row in dt.Rows)
+                try
                 {
-                    if (Convert.ToString(row["RequestID"]) == requestID)
+                    using (SqlConnection con =
+                        new SqlConnection(ConnectionString))
                     {
-                        if (Convert.ToString(row["Status"]) != "Cancelled")
+                        string query = @"
+                            UPDATE dbo.AdminRequests
+                            SET Status = 'Fulfilled'
+                            WHERE RequestID = @RequestID
+                            AND Status <> 'Cancelled'
+                            AND Status <> 'Fulfilled'";
+
+                        using (SqlCommand cmd =
+                            new SqlCommand(query, con))
                         {
-                            row["Status"] = "Fulfilled";
-                            Session[SessionKey] = dt;
+                            cmd.Parameters.AddWithValue(
+                                "@RequestID", requestID);
 
-                            lblActionMessage.ForeColor =
-                                System.Drawing.Color.DarkGreen;
+                            con.Open();
 
-                            lblActionMessage.Text =
-                                requestID + " marked as Fulfilled.";
+                            int affectedRows = cmd.ExecuteNonQuery();
+
+                            if (affectedRows > 0)
+                            {
+                                lblActionMessage.ForeColor =
+                                    System.Drawing.Color.DarkGreen;
+
+                                lblActionMessage.Text =
+                                    requestID + " marked as Fulfilled.";
+                            }
+                            else
+                            {
+                                lblActionMessage.ForeColor =
+                                    System.Drawing.Color.DarkRed;
+
+                                lblActionMessage.Text =
+                                    "Request could not be updated. It may already be fulfilled or cancelled.";
+                            }
                         }
-
-                        break;
                     }
-                }
 
-                BindRequests();
+                    BindRequests();
+                }
+                catch (Exception ex)
+                {
+                    lblActionMessage.ForeColor =
+                        System.Drawing.Color.DarkRed;
+
+                    lblActionMessage.Text =
+                        "Error updating request: " + ex.Message;
+                }
             }
         }
     }
