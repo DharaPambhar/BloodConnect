@@ -2,8 +2,6 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
-using System.Configuration;
-using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Web.UI.HtmlControls;
@@ -12,19 +10,11 @@ namespace BloodConnect
 {
     public partial class Admin_Donors : Page
     {
-        private string ConnectionString
-        {
-            get
-            {
-                return ConfigurationManager
-                    .ConnectionStrings["BloodConnectDB"]
-                    .ConnectionString;
-            }
-        }
+        private string ConnectionString =
+            @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\BloodConnect.mdf;Integrated Security=True";
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // Keep Donors active in Admin sidebar
             HtmlAnchor donorLink =
                 Master.FindControl("lnkDonors") as HtmlAnchor;
 
@@ -32,27 +22,35 @@ namespace BloodConnect
                 donorLink.Attributes["class"] = "menu-link active";
 
             if (!IsPostBack)
-            {
                 BindDonors();
-            }
         }
 
-        // LOAD DONORS FROM SQL DATABASE
+        // LOAD DONORS
         private void BindDonors()
         {
             DataTable source = new DataTable();
 
-            using (SqlConnection con =
-                new SqlConnection(ConnectionString))
+            using (SqlConnection con = new SqlConnection(ConnectionString))
             {
                 string query = @"
-                    SELECT DonorID, Name, Email, BloodGroup,
-                           Location, Availability, Verification, Initials
-                    FROM dbo.AdminDonors
-                    ORDER BY CreatedAt DESC";
+                    SELECT
+                        D.Id AS DonorID,
+                        U.FirstName + ' ' + U.LastName AS Name,
+                        U.Email AS Email,
+                        D.BloodGroup AS BloodGroup,
+                        ISNULL(D.City, '') AS Location,
+                        CASE
+                            WHEN D.IsAvailable = 1 THEN 'Available'
+                            ELSE 'Unavailable'
+                        END AS Availability,
+                        'Registered' AS Verification,
+                        UPPER(LEFT(U.FirstName, 1) +
+                              LEFT(U.LastName, 1)) AS Initials
+                    FROM dbo.Donor D
+                    INNER JOIN dbo.Users U ON D.UserId = U.Id
+                    ORDER BY D.CreatedAt DESC";
 
-                using (SqlDataAdapter da =
-                    new SqlDataAdapter(query, con))
+                using (SqlDataAdapter da = new SqlDataAdapter(query, con))
                 {
                     da.Fill(source);
                 }
@@ -88,7 +86,7 @@ namespace BloodConnect
 
                 bool matchVerification =
                     verification == "ALL" ||
-                    row["Verification"].ToString() == verification;
+                    verification == "Registered";
 
                 if (matchSearch && matchBlood &&
                     matchAvailability && matchLocation &&
@@ -101,21 +99,17 @@ namespace BloodConnect
             gvDonors.DataSource = filtered;
             gvDonors.DataBind();
 
-            lblDonorBadge.Text =
-                filtered.Rows.Count + " donors";
-
+            lblDonorBadge.Text = filtered.Rows.Count + " donors";
             lblShowingDonors.Text =
                 "Showing " + filtered.Rows.Count + " donors";
         }
 
-        // SEARCH AND FILTER
         protected void FilterDonors_Changed(object sender, EventArgs e)
         {
             lblDonorMessage.Text = "";
             BindDonors();
         }
 
-        // CLEAR ALL FILTERS
         private void ClearFilters()
         {
             txtDonorSearch.Text = "";
@@ -129,9 +123,7 @@ namespace BloodConnect
         protected void btnRefreshDonors_Click(object sender, EventArgs e)
         {
             ClearFilters();
-
             lblDonorMessage.Text = "";
-
             BindDonors();
         }
 
@@ -146,7 +138,7 @@ namespace BloodConnect
             pnlMoreFilters.Visible = !pnlMoreFilters.Visible;
         }
 
-        // DONOR ROW DESIGN
+        // ROW DESIGN
         protected void gvDonors_RowDataBound(
             object sender, GridViewRowEventArgs e)
         {
@@ -169,14 +161,12 @@ namespace BloodConnect
                 if (verification != null)
                 {
                     verification.CssClass =
-                        verification.Text == "Verified"
-                        ? "donor-status verify-yes"
-                        : "donor-status verify-pending";
+                        "donor-status verify-pending";
                 }
             }
         }
 
-        // INDIVIDUAL DONOR ACTION
+        // DONOR ACTION
         protected void ddlDonorAction_SelectedIndexChanged(
             object sender, EventArgs e)
         {
@@ -198,26 +188,25 @@ namespace BloodConnect
 
             switch (action.SelectedValue)
             {
-                case "Verify":
-                    query = @"
-                        UPDATE dbo.AdminDonors
-                        SET Verification = 'Verified'
-                        WHERE DonorID = @DonorID";
-                    break;
-
                 case "Available":
                     query = @"
-                        UPDATE dbo.AdminDonors
-                        SET Availability = 'Available'
-                        WHERE DonorID = @DonorID";
+                        UPDATE dbo.Donor
+                        SET IsAvailable = 1
+                        WHERE Id = @DonorID";
                     break;
 
                 case "Unavailable":
                     query = @"
-                        UPDATE dbo.AdminDonors
-                        SET Availability = 'Unavailable'
-                        WHERE DonorID = @DonorID";
+                        UPDATE dbo.Donor
+                        SET IsAvailable = 0
+                        WHERE Id = @DonorID";
                     break;
+
+                case "Verify":
+                    lblDonorMessage.Text =
+                        "Verification cannot be updated because the database does not have a Verification column.";
+                    action.SelectedIndex = 0;
+                    return;
             }
 
             if (query != "")
@@ -234,11 +223,12 @@ namespace BloodConnect
                     int result = cmd.ExecuteNonQuery();
 
                     lblDonorMessage.Text = result > 0
-                        ? "Donor details updated successfully."
+                        ? "Donor availability updated successfully."
                         : "Donor details were not updated.";
                 }
             }
 
+            action.SelectedIndex = 0;
             BindDonors();
         }
 
@@ -256,7 +246,7 @@ namespace BloodConnect
             lblAddMessage.Text = "";
         }
 
-        // SAVE NEW DONOR IN SQL DATABASE
+        // ADD EXISTING USER AS DONOR
         protected void btnSaveDonor_Click(object sender, EventArgs e)
         {
             string name = txtDonorName.Text.Trim();
@@ -274,36 +264,6 @@ namespace BloodConnect
                 return;
             }
 
-            if (name.Length > 100 ||
-                email.Length > 150 ||
-                location.Length > 100)
-            {
-                lblAddMessage.ForeColor =
-                    System.Drawing.Color.Firebrick;
-
-                lblAddMessage.Text =
-                    "One or more fields exceed the allowed length.";
-
-                return;
-            }
-
-            string initials = string.Join("",
-                name.Split(
-                    new[] { ' ' },
-                    StringSplitOptions.RemoveEmptyEntries)
-                    .Take(2)
-                    .Select(part => part.Substring(0, 1).ToUpper()));
-
-            if (initials == "")
-            {
-                lblAddMessage.ForeColor =
-                    System.Drawing.Color.Firebrick;
-
-                lblAddMessage.Text = "Enter a valid donor name.";
-
-                return;
-            }
-
             try
             {
                 using (SqlConnection con =
@@ -311,16 +271,67 @@ namespace BloodConnect
                 {
                     con.Open();
 
-                    // CHECK EMAIL ALREADY EXISTS
+                    // FIND EXISTING USER
+                    string userQuery = @"
+                        SELECT Id, FirstName, LastName
+                        FROM dbo.Users
+                        WHERE Email = @Email";
+
+                    int userId = 0;
+                    string existingName = "";
+
+                    using (SqlCommand cmd =
+                        new SqlCommand(userQuery, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Email", email);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                userId = Convert.ToInt32(reader["Id"]);
+
+                                existingName =
+                                    (reader["FirstName"].ToString() + " " +
+                                     reader["LastName"].ToString()).Trim();
+                            }
+                        }
+                    }
+
+                    if (userId == 0)
+                    {
+                        lblAddMessage.ForeColor =
+                            System.Drawing.Color.Firebrick;
+
+                        lblAddMessage.Text =
+                            "User not found. Please register this user first.";
+
+                        return;
+                    }
+
+                    if (!string.Equals(
+                        name, existingName,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        lblAddMessage.ForeColor =
+                            System.Drawing.Color.Firebrick;
+
+                        lblAddMessage.Text =
+                            "Name does not match the registered user's name.";
+
+                        return;
+                    }
+
+                    // CHECK IF USER IS ALREADY A DONOR
                     string checkQuery = @"
                         SELECT COUNT(*)
-                        FROM dbo.AdminDonors
-                        WHERE Email = @Email";
+                        FROM dbo.Donor
+                        WHERE UserId = @UserId";
 
                     using (SqlCommand checkCmd =
                         new SqlCommand(checkQuery, con))
                     {
-                        checkCmd.Parameters.AddWithValue("@Email", email);
+                        checkCmd.Parameters.AddWithValue("@UserId", userId);
 
                         int exists =
                             Convert.ToInt32(checkCmd.ExecuteScalar());
@@ -331,82 +342,52 @@ namespace BloodConnect
                                 System.Drawing.Color.Firebrick;
 
                             lblAddMessage.Text =
-                                "This email already exists.";
+                                "This user is already registered as a donor.";
 
                             return;
                         }
                     }
 
-                    // GENERATE DONOR ID
-                    string idQuery = @"
-                        SELECT ISNULL(
-                            MAX(TRY_CONVERT(INT,
-                            SUBSTRING(DonorID, 5, 20))), 8822) + 1
-                        FROM dbo.AdminDonors
-                        WHERE DonorID LIKE 'DON-%'";
-
-                    int nextNumber;
-
-                    using (SqlCommand idCmd =
-                        new SqlCommand(idQuery, con))
-                    {
-                        nextNumber =
-                            Convert.ToInt32(idCmd.ExecuteScalar());
-                    }
-
-                    string donorID = "DON-" + nextNumber;
-
-                    // INSERT DONOR
+                    // INSERT DONOR PROFILE
                     string insertQuery = @"
-                        INSERT INTO dbo.AdminDonors
+                        INSERT INTO dbo.Donor
                         (
-                            DonorID,
-                            Name,
-                            Email,
+                            UserId,
                             BloodGroup,
-                            Location,
-                            Availability,
-                            Verification,
-                            Initials
+                            City,
+                            IsAvailable,
+                            CreatedAt
                         )
                         VALUES
                         (
-                            @DonorID,
-                            @Name,
-                            @Email,
+                            @UserId,
                             @BloodGroup,
-                            @Location,
-                            @Availability,
-                            @Verification,
-                            @Initials
+                            @City,
+                            @IsAvailable,
+                            @CreatedAt
                         )";
 
                     using (SqlCommand cmd =
                         new SqlCommand(insertQuery, con))
                     {
-                        cmd.Parameters.AddWithValue("@DonorID", donorID);
-                        cmd.Parameters.AddWithValue("@Name", name);
-                        cmd.Parameters.AddWithValue("@Email", email);
+                        cmd.Parameters.AddWithValue("@UserId", userId);
 
                         cmd.Parameters.AddWithValue(
                             "@BloodGroup", ddlNewBlood.SelectedValue);
 
-                        cmd.Parameters.AddWithValue("@Location", location);
+                        cmd.Parameters.AddWithValue("@City", location);
 
                         cmd.Parameters.AddWithValue(
-                            "@Availability",
-                            ddlNewAvailability.SelectedValue);
+                            "@IsAvailable",
+                            ddlNewAvailability.SelectedValue == "Available");
 
                         cmd.Parameters.AddWithValue(
-                            "@Verification", "Pending");
-
-                        cmd.Parameters.AddWithValue("@Initials", initials);
+                            "@CreatedAt", DateTime.Now);
 
                         cmd.ExecuteNonQuery();
                     }
                 }
 
-                // CLEAR FORM
                 txtDonorName.Text = "";
                 txtDonorEmail.Text = "";
                 txtDonorLocation.Text = "";
@@ -414,27 +395,11 @@ namespace BloodConnect
                 pnlAddDonor.Visible = false;
 
                 lblDonorMessage.Text =
-                    "Donor added successfully. Verification is pending.";
+                    "Donor added successfully.";
 
                 lblAddMessage.Text = "";
 
                 BindDonors();
-            }
-            catch (SqlException ex)
-            {
-                lblAddMessage.ForeColor =
-                    System.Drawing.Color.Firebrick;
-
-                if (ex.Number == 2627 || ex.Number == 2601)
-                {
-                    lblAddMessage.Text =
-                        "This donor email or ID already exists.";
-                }
-                else
-                {
-                    lblAddMessage.Text =
-                        "Database error: " + ex.Message;
-                }
             }
             catch (Exception ex)
             {

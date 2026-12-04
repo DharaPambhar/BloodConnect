@@ -18,19 +18,19 @@ namespace WebApplication1
         {
             if (!IsPostBack)
             {
-                // Load Donor Information
                 LoadDonorInformation();
 
-                // Load Selected Camp Details
                 int campId;
 
-                if (int.TryParse(Request.QueryString["CampId"], out campId))
+                string campIdText = Request.QueryString["CampId"];
+
+                if (int.TryParse(campIdText, out campId))
                 {
                     LoadCampDetails(campId);
                 }
                 else
                 {
-                    lblMessage.Text = "Invalid Camp ID.";
+                    lblMessage.Text = "Invalid Camp ID. Please select a camp again.";
                 }
             }
         }

@@ -12,16 +12,8 @@ namespace BloodConnect
 {
     public partial class Admin_BloodBanks : Page
     {
-        private string ConnectionString
-        {
-            get
-            {
-                return ConfigurationManager
-                    .ConnectionStrings["BloodConnectDB"]
-                    .ConnectionString;
-            }
-        }
-
+        private string ConnectionString =
+     @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\BloodConnect.mdf;Integrated Security=True";
         protected void Page_Load(object sender, EventArgs e)
         {
             SetActiveMenu();
